@@ -1,6 +1,9 @@
+import java.util.Scanner;
 public class main {
     public static void main(String[] args) {
+        Scanner myObj = new Scanner(System.in);
         System.out.println("testi");
-        System.out.println("hello");
+        String userName = myObj.nextLine(); 
+        System.out.println("Fungerar? : " + userName);
     }
 }
