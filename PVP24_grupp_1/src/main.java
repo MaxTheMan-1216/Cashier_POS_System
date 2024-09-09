@@ -4,6 +4,6 @@ public class main {
         Scanner myObj = new Scanner(System.in);
         System.out.println("testi");
         String userName = myObj.nextLine(); 
-        System.out.println("Nonii toimiiks tää paska : " + userName);
+        System.out.println("toimii : " + userName);
     }
 }
