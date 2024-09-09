@@ -4,6 +4,6 @@ public class main {
         Scanner myObj = new Scanner(System.in);
         System.out.println("testi");
         String userName = myObj.nextLine(); 
-        System.out.println("Fungerar? : " + userName);
+        System.out.println("Fungerar_inte_alls? : " + userName);
     }
 }
