@@ -1,2 +1,8 @@
-package Server;public class main {
+package Server;
+
+public class main {
+    public static void main(String[] args){
+
+
+    }
 }
