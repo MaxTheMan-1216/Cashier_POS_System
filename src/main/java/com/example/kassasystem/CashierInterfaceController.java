@@ -7,6 +7,8 @@ import javafx.scene.control.Button;
 
 import javax.swing.text.html.ListView;
 import java.awt.*;
+import java.io.IOException;
+
 import Server.input;
 public class CashierInterfaceController {
 
@@ -45,7 +47,13 @@ public class CashierInterfaceController {
     public void initialize() {
         openCashRegisterButton.setOnAction(event -> {
             System.out.println("test");
-            Server.input.read();
+            try {
+                input.read();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
         });
         // Set actions for other buttons here as well
     }
@@ -78,6 +86,12 @@ public class CashierInterfaceController {
     private void openCashRegisterButton(){
         openCashRegisterButton.setOnAction(event -> {
             System.out.println("test");
-            Server.input.read();
+            try {
+                input.read();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
         });}
 }
