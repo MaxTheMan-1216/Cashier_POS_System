@@ -17,8 +17,16 @@
 <?import javafx.scene.layout.VBox?>
 
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="551.0" prefWidth="1073.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1">
-   <top>
+<BorderPane fx:controller="com.example.kassasystem.CashierInterfaceController"
+            maxHeight="-Infinity"
+            maxWidth="-Infinity"
+            minHeight="-Infinity"
+            minWidth="-Infinity"
+            prefHeight="551.0"
+            prefWidth="1073.0"
+            xmlns="http://javafx.com/javafx/22"
+            xmlns:fx="http://javafx.com/fxml/1">
+    <top>
       <MenuBar prefHeight="22.0" prefWidth="612.0" BorderPane.alignment="CENTER">
         <menus>
           <Menu mnemonicParsing="false" text="File">
@@ -76,7 +84,7 @@
                   <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="165.0" text="Apply Bonus Card" />
                </children>
             </HBox>
-            <Button mnemonicParsing="false" text="Open Cash Register" />
+             <Button fx:id="openCashRegisterButton" text="Open Cash Register" />
             <CheckBox mnemonicParsing="false" prefHeight="17.0" prefWidth="102.0" text="Receipt Print" />
          </children>
          <padding>
