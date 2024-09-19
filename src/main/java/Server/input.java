@@ -12,7 +12,7 @@ import static Server.request.httpPOST;
 public class input {
 
     public static void read() throws IOException, InterruptedException {
-        String cashBoxOpen = "http://localhost:9001/cashbox/open";
+        String cashBoxOpen = "http://localhost:9001/cashbox/open"; // Opens the CashBox
         HttpResponse<String> post = httpPOST(cashBoxOpen);
         System.out.println(post);
         System.out.println(post.body());
@@ -38,7 +38,7 @@ public class input {
         System.out.println("Response body: " + response.body());
 
 
-        String CardReaderStatus = "http://localhost:9002/cardreader/status";
+        String CardReaderStatus = "http://localhost:9002/cardreader/status"; // Reads the status of the payment
         HttpResponse<String> get2 = httpGET(CardReaderStatus);
         System.out.println(get2);
         System.out.println(get2.body());
