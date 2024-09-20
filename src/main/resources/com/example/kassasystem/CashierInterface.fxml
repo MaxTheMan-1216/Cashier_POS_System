@@ -80,7 +80,7 @@
             <HBox prefHeight="0.0" prefWidth="332.0" spacing="10.0">
                <children>
                   <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="147.0" text="Cash Payment" />
-                  <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="134.0" text="Credit Card Payment" />
+                  <Button fx:id="creditCardPaymentButton" mnemonicParsing="false" prefHeight="25.0" prefWidth="134.0" text="Credit Card Payment" />
                   <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="165.0" text="Apply Bonus Card" />
                </children>
             </HBox>

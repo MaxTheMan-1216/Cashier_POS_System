@@ -46,40 +46,48 @@ public class CashierInterfaceController {
     @FXML
     public void initialize() {
         openCashRegisterButton();
-
-        // Set actions for other buttons here as well
+        makeCreditCardPayment();
+        // Call each function here to initialize them
     }
 
 
     private void addSelectedItem() {
-        // Logic for adding selected item from the ListView
+
     }
 
     private void removeItem() {
-        // Logic for removing an item
+
     }
 
     private void applyDiscount() {
-        // Logic for applying a discount
+
     }
 
     private void makeCashPayment() {
-        // Logic for cash payment
+
     }
 
     private void makeCreditCardPayment() {
-        // Logic for credit card payment
+
+        creditCardPaymentButton.setOnAction(event -> {
+            try {
+                input.PutPrice("420"); // Currently hardcoded price, needs to be read from somwhere
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        });
     }
 
     private void applyBonusCard() {
-        // Logic for applying bonus card
+
     }
 
     private void openCashRegisterButton(){
         openCashRegisterButton.setOnAction(event -> {
-            System.out.println("test");
             try {
-                input.read();
+                input.OpenCashBox();
             } catch (IOException e) {
                 throw new RuntimeException(e);
             } catch (InterruptedException e) {
