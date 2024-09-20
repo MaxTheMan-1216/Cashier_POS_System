@@ -45,16 +45,8 @@ public class CashierInterfaceController {
 
     @FXML
     public void initialize() {
-        openCashRegisterButton.setOnAction(event -> {
-            System.out.println("test");
-            try {
-                input.read();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
-        });
+        openCashRegisterButton();
+
         // Set actions for other buttons here as well
     }
 
