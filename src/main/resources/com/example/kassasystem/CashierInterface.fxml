@@ -35,9 +35,9 @@
    <left>
       <VBox prefHeight="200.0" prefWidth="200.0" spacing="10.0" BorderPane.alignment="CENTER">
          <children>
-            <TextField prefHeight="30.0" />
+            <TextField prefHeight="30.0" promptText=" Enter Barcode" />
             <Button minHeight="30.0" mnemonicParsing="false" text="Add Item" />
-            <TextField prefHeight="30.0" />
+            <TextField prefHeight="30.0" promptText="Search Products" />
             <ListView prefHeight="334.0" prefWidth="180.0" />
             <Button mnemonicParsing="false" prefHeight="30.0" text="Add Selected Item" />
          </children>
