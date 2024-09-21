@@ -14,7 +14,7 @@ public class Process {
     public String Read(String string) throws IOException, InterruptedException {
 
         String xml = string;
-        xml=xml.trim();  // Trims the xml string of anythin "extra"
+        xml=xml.trim();  // Trims the xml string of anything "extra"
 
         String paymentState = null;
         String paymentCardNumber = null;
@@ -53,7 +53,7 @@ public class Process {
         return paymentState;
     }
 
-    private static String getElementValue(Element parent, String tagName) { //Finds the value for the given elemment in the xml string, if not found returns null
+    private static String getElementValue(Element parent, String tagName) { //Finds the value for the given element in the xml string, if not found returns null
         NodeList nodeList = parent.getElementsByTagName(tagName);
         if (nodeList.getLength() > 0 && nodeList.item(0).getFirstChild() != null) {
             return nodeList.item(0).getFirstChild().getNodeValue();

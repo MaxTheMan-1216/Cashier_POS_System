@@ -8,7 +8,7 @@ import java.net.http.HttpResponse;
 
 public class request {
 
-//Kristians kood
+//Kristians kod
     public static HttpResponse<String> httpGET(String uri) {
         HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
