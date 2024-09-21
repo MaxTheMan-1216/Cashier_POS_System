@@ -7,6 +7,7 @@
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.Menu?>
 <?import javafx.scene.control.MenuBar?>
+<?import javafx.scene.control.MenuButton?>
 <?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
@@ -16,16 +17,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-
-<BorderPane fx:controller="com.example.kassasystem.CashierInterfaceController"
-            maxHeight="-Infinity"
-            maxWidth="-Infinity"
-            minHeight="-Infinity"
-            minWidth="-Infinity"
-            prefHeight="551.0"
-            prefWidth="1073.0"
-            xmlns="http://javafx.com/javafx/22"
-            xmlns:fx="http://javafx.com/fxml/1">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="551.0" prefWidth="1073.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.kassasystem.CashierInterfaceController">
     <top>
       <MenuBar prefHeight="22.0" prefWidth="612.0" BorderPane.alignment="CENTER">
         <menus>
@@ -77,13 +69,13 @@
                   <Button mnemonicParsing="false" prefHeight="30.0" prefWidth="120.0" text="Apply Discount" />
                </children>
             </HBox>
-            <HBox prefHeight="0.0" prefWidth="332.0" spacing="10.0">
-               <children>
-                  <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="147.0" text="Cash Payment" />
-                  <Button fx:id="creditCardPaymentButton" mnemonicParsing="false" prefHeight="25.0" prefWidth="134.0" text="Credit Card Payment" />
-                  <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="165.0" text="Apply Bonus Card" />
-               </children>
-            </HBox>
+            <MenuButton fx:id="paymentMenuButton" maxWidth="120.0" mnemonicParsing="false" prefHeight="30.0" text="Payment">
+              <items>
+                <MenuItem mnemonicParsing="false" onAction="#handleCashPayment" text="Cash Payment" />
+                  <MenuItem mnemonicParsing="false" onAction="#handleCreditCardPayment" text="Credit Card Payment" />
+                <MenuItem mnemonicParsing="false" onAction="#handleApplyBonusCard" text="Apply Bonus Card" />
+              </items>
+            </MenuButton>
              <Button fx:id="openCashRegisterButton" text="Open Cash Register" />
             <CheckBox mnemonicParsing="false" prefHeight="17.0" prefWidth="102.0" text="Receipt Print" />
          </children>

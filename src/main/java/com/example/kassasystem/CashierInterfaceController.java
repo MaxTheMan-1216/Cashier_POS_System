@@ -1,97 +1,95 @@
 package com.example.kassasystem;
 
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
 import javafx.scene.control.Button;
-
-import javax.swing.text.html.ListView;
-import java.awt.*;
+import javafx.scene.control.ListView;
 import java.io.IOException;
+import javafx.scene.control.MenuButton;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.TextField;
 
 import Server.input;
+
+// Controller class for the Cashier Interface, Handles user interactions and business logic for the cashier system.
 public class CashierInterfaceController {
 
-    @FXML
-    private Button openCashRegisterButton;
+    // FXML annotated fields - these will be injected by the FXMLLoader
+    @FXML private Button openCashRegisterButton;
+    @FXML private Button addItemButton;
+    @FXML private Button addSelectedItemButton;
+    @FXML private Button removeItemButton;
+    @FXML private Button applyDiscountButton;
+    @FXML private TextField itemInputField;
+    @FXML private MenuButton paymentMenuButton;
+    @FXML private ListView<String> itemListView;
 
-    @FXML
-    private Button addItemButton;
-
-    @FXML
-    private Button addSelectedItemButton;
-
-    @FXML
-    private Button removeItemButton;
-
-    @FXML
-    private Button applyDiscountButton;
-
-    @FXML
-    private Button cashPaymentButton;
-
-    @FXML
-    private Button creditCardPaymentButton;
-
-    @FXML
-    private Button applyBonusCardButton;
-
-    @FXML
-    private TextField itemInputField;
-
-    @FXML
-    private ListView itemListView;
-
-
+    // Initializes the controller class
     @FXML
     public void initialize() {
-        openCashRegisterButton();
-        makeCreditCardPayment();
-        // Call each function here to initialize them
+        setupOpenCashRegisterButton();
+        setupPaymentMenu();
     }
 
+    // Sets up the payment menu with different payment options
+    private void setupPaymentMenu() {
 
-    private void addSelectedItem() {
+        paymentMenuButton.getItems().clear();
 
+        MenuItem cashMenuItem = new MenuItem("Cash Payment");
+        MenuItem creditCardMenuItem = new MenuItem("Credit Card Payment");
+        MenuItem bonusCardMenuItem = new MenuItem("Apply Bonus Card");
+
+        cashMenuItem.setOnAction(event -> handleCashPayment());
+        creditCardMenuItem.setOnAction(event -> handleCreditCardPayment());
+        bonusCardMenuItem.setOnAction(event -> handleApplyBonusCard());
+
+        paymentMenuButton.getItems().addAll(cashMenuItem, creditCardMenuItem, bonusCardMenuItem);
     }
 
-    private void removeItem() {
-
-    }
-
-    private void applyDiscount() {
-
-    }
-
-    private void makeCashPayment() {
-
-    }
-
-    private void makeCreditCardPayment() {
-
-        creditCardPaymentButton.setOnAction(event -> {
+    // Sets up the open cash register button
+    private void setupOpenCashRegisterButton() {
+        openCashRegisterButton.setOnAction(event -> {
             try {
-                input.PutPrice("420"); // Currently hardcoded price, needs to be read from somwhere
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
+                input.OpenCashBox();
+            } catch (IOException | InterruptedException e) {
+                e.printStackTrace();
             }
         });
     }
 
-    private void applyBonusCard() {
-
+    private void handleAddSelectedItem() {
+        // Implementation needed
     }
 
-    private void openCashRegisterButton(){
-        openCashRegisterButton.setOnAction(event -> {
-            try {
-                input.OpenCashBox();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
-        });}
+    private void handleAttItem() {
+        // Implementation needed
+    }
+
+    private void handleRemoveItem() {
+        // Implementation needed
+    }
+
+    private void handleApplyDiscount() {
+        // Implementation needed
+    }
+
+    // Handles the cash payment process
+    public void handleCashPayment() {
+        System.out.println("Processing cash payment...");
+    }
+
+    // Handles the credit card payment process
+    public void handleCreditCardPayment() {
+        System.out.println("Processing credit card payment...");
+        try {
+            input.PutPrice("420");
+        } catch (IOException | InterruptedException e) {
+            e.printStackTrace();
+        }
+    }
+
+    // Handles bonus cards
+    public void handleApplyBonusCard() {
+        System.out.println("Applying bonus card...");
+    }
 }
