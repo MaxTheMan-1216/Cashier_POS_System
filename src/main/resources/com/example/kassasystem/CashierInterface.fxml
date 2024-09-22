@@ -65,7 +65,7 @@
             </HBox>
             <HBox prefHeight="13.0" prefWidth="332.0" spacing="10.0">
                <children>
-                  <Button mnemonicParsing="false" prefHeight="30.0" prefWidth="120.0" text="Remove Item" />
+                  <Button fx:id="removeItemButton" mnemonicParsing="false" prefHeight="30.0" prefWidth="120.0" text="Remove Item" />
                   <Button mnemonicParsing="false" prefHeight="30.0" prefWidth="120.0" text="Apply Discount" />
                </children>
             </HBox>

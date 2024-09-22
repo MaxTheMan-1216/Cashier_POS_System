@@ -29,6 +29,7 @@ public class CashierInterfaceController {
         setupOpenCashRegisterButton();
         setupPaymentMenu();
         handleAddItem();
+        handleRemoveItem();
     }
 
     // Sets up the payment menu with different payment options
@@ -77,6 +78,9 @@ public class CashierInterfaceController {
 
     private void handleRemoveItem() {
         // Implementation needed
+        removeItemButton.setOnAction(event -> {
+            itemListView.getItems().remove(itemListView.getSelectionModel().getSelectedItem());
+        });
     }
 
     private void handleApplyDiscount() {
