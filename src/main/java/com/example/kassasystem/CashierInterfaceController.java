@@ -7,7 +7,7 @@ import java.io.IOException;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextField;
-
+import Server.ProductRequest;
 import Server.input;
 
 // Controller class for the Cashier Interface, Handles user interactions and business logic for the cashier system.
@@ -28,6 +28,7 @@ public class CashierInterfaceController {
     public void initialize() {
         setupOpenCashRegisterButton();
         setupPaymentMenu();
+        handleAddItem();
     }
 
     // Sets up the payment menu with different payment options
@@ -59,10 +60,19 @@ public class CashierInterfaceController {
 
     private void handleAddSelectedItem() {
         // Implementation needed
+
     }
 
-    private void handleAttItem() {
-        // Implementation needed
+    private void handleAddItem() {
+        addItemButton.setOnAction(event -> {
+            try{
+
+                itemListView.getItems().add(ProductRequest.productInfoBarcode("13255"));
+            }
+            catch (Exception e){
+                e.printStackTrace();
+            }
+        });
     }
 
     private void handleRemoveItem() {
