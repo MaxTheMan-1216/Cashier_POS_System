@@ -1,18 +1,18 @@
 package com.example.kassasystem;
 
+import Server.Product;
+import javafx.beans.value.ObservableValue;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
-import javafx.scene.control.ListView;
+import javafx.scene.control.*;
+
 import java.io.IOException;
-import javafx.scene.control.MenuButton;
-import javafx.scene.control.MenuItem;
-import javafx.scene.control.TextField;
 
 import Server.input;
+import javafx.scene.control.cell.PropertyValueFactory;
 
 // Controller class for the Cashier Interface, Handles user interactions and business logic for the cashier system.
 public class CashierInterfaceController {
-
     // FXML annotated fields - these will be injected by the FXMLLoader
     @FXML private Button openCashRegisterButton;
     @FXML private Button addItemButton;
@@ -22,12 +22,24 @@ public class CashierInterfaceController {
     @FXML private TextField itemInputField;
     @FXML private MenuButton paymentMenuButton;
     @FXML private ListView<String> itemListView;
+    @FXML private TextField BarcodeTextField;
+    @FXML private TableView<Product> Product;
+    @FXML private TableColumn ProductTextField;
+    @FXML private TableColumn ProductQuantity;
+    @FXML private TableColumn ProductPrice;
+    @FXML private TableColumn ProductVat;
+
 
     // Initializes the controller class
     @FXML
     public void initialize() {
+        ProductTextField.setCellValueFactory(new PropertyValueFactory<>("productName"));
+        ProductPrice.setCellValueFactory(new PropertyValueFactory<>("Price"));
+        ProductQuantity.setCellValueFactory(new PropertyValueFactory<>("Quantity"));
         setupOpenCashRegisterButton();
         setupPaymentMenu();
+        handleAddItem();
+        handleRemoveItem();
     }
 
     // Sets up the payment menu with different payment options
@@ -59,14 +71,53 @@ public class CashierInterfaceController {
 
     private void handleAddSelectedItem() {
         // Implementation needed
+
     }
 
-    private void handleAttItem() {
-        // Implementation needed
+    private void handleAddItem() {
+        addItemButton.setOnAction(event -> {
+            try {
+                String barcode = BarcodeTextField.getText();
+                Product newProduct = new Product(barcode); // Fetches product info based on the barcode
+
+                boolean productExists = false;
+
+                for (Product product : Product.getItems()) {
+                    if (product.getBarcode().equals(newProduct.getBarcode())) {
+                        product.setQuantity(product.getQuantity() + 1);
+                        productExists = true;
+                        break;
+                    }
+                }
+
+                if (!productExists) {
+                    newProduct.setQuantity(1); // Set initial quantity to 1
+                    Product.getItems().add(newProduct);
+                }
+
+                Product.refresh();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        });
     }
+
 
     private void handleRemoveItem() {
         // Implementation needed
+        removeItemButton.setOnAction(event -> {
+            if(Product.getSelectionModel().getSelectedItem() != null) {
+                if (Product.getSelectionModel().getSelectedItem().getQuantity() > 1) {
+                    Product.getSelectionModel().getSelectedItem().setQuantity(Product.getSelectionModel().getSelectedItem().getQuantity() - 1);
+                } else {
+                    Product.getItems().remove(Product.getSelectionModel().getSelectedItem());
+                }
+                Product.refresh();
+            }
+            else{
+                System.out.println("Product not selected");
+            }
+        });
     }
 
     private void handleApplyDiscount() {
@@ -93,3 +144,5 @@ public class CashierInterfaceController {
         System.out.println("Applying bonus card...");
     }
 }
+
+
