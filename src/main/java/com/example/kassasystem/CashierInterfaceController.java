@@ -61,7 +61,7 @@ public class CashierInterfaceController {
         // Implementation needed
     }
 
-    private void handleAttItem() {
+    private void handleAddItem() {
         // Implementation needed
     }
 
