@@ -6,13 +6,18 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 
+import java.io.BufferedWriter;
+import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Paths;
 
 import Server.input;
 import javafx.scene.control.cell.PropertyValueFactory;
 
+
 // Controller class for the Cashier Interface, Handles user interactions and business logic for the cashier system.
 public class CashierInterfaceController {
+
     // FXML annotated fields - these will be injected by the FXMLLoader
     Double totalsum = 0.0;
     @FXML private Button openCashRegisterButton;
@@ -20,6 +25,8 @@ public class CashierInterfaceController {
     @FXML private Button addSelectedItemButton;
     @FXML private Button removeItemButton;
     @FXML private Button applyDiscountButton;
+    @FXML private String total;
+    @FXML private Label totalBill;
     @FXML private TextField itemInputField;
     @FXML private MenuButton paymentMenuButton;
     @FXML private ListView<String> itemListView;
@@ -29,6 +36,7 @@ public class CashierInterfaceController {
     @FXML private TableColumn ProductQuantity;
     @FXML private TableColumn ProductPrice;
     @FXML private TableColumn ProductVat;
+    @FXML private CheckBox print;
 
 
     // Initializes the controller class
@@ -41,6 +49,12 @@ public class CashierInterfaceController {
         setupPaymentMenu();
         handleAddItem();
         handleRemoveItem();
+        print.setOnAction(event -> PrintSelected());
+    }
+
+
+    public void updateTotal(double total) {
+        totalBill.setText(String.format("$%.2f", total));  // Update the total label with formatted total
     }
 
     // Sets up the payment menu with different payment options
@@ -64,6 +78,7 @@ public class CashierInterfaceController {
         openCashRegisterButton.setOnAction(event -> {
             try {
                 input.OpenCashBox();
+                print.setSelected(false);
             } catch (IOException | InterruptedException e) {
                 e.printStackTrace();
             }
@@ -74,6 +89,35 @@ public class CashierInterfaceController {
         // Implementation needed
 
     }
+
+    public void PrintSelected() {
+        StringBuilder htmlContent = new StringBuilder();
+        htmlContent.append("<html><head><title>Receipt</title></head><body>");
+        htmlContent.append("<h1>Receipt</h1>");
+        htmlContent.append("<table border='1'>");
+        htmlContent.append("<tr><th>Product Name</th><th>Quantity</th><th>Price</th></tr>");
+
+        for (Product product : Product.getItems()) {
+            htmlContent.append("<tr>")
+                    .append("<td>").append(product.getProductName()).append("</td>")
+                    .append("<td>").append(product.getQuantity()).append("</td>")
+                    .append("<td>").append(product.getPrice()).append("</td>")
+                    .append("</tr>");
+        }
+
+        htmlContent.append("</table></body></html>");
+
+        saveHtmlFile("ProductList.html", htmlContent.toString());
+    }
+    private void saveHtmlFile(String fileName, String content) {
+        String directory = "C:/Users/weste/project-pvp24-grupp__1-4/";
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(Paths.get(directory + fileName).toAbsolutePath().toString()))) {
+            writer.write(content);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
 
     private void handleAddItem() {
         addItemButton.setOnAction(event -> {
@@ -99,7 +143,7 @@ public class CashierInterfaceController {
                 }
 
                 Product.refresh();
-
+                updateTotal(totalsum);
                 System.out.println("Sum total: "+totalsum);
             } catch (Exception e) {
                 e.printStackTrace();
@@ -119,6 +163,7 @@ public class CashierInterfaceController {
                 }
                 Product.refresh();
                 totalsum = totalsum- Double.parseDouble(Product.getSelectionModel().getSelectedItem().getPrice());
+                updateTotal(totalsum);
                 System.out.println("Sum total: "+totalsum);
             }
             else{
@@ -134,13 +179,20 @@ public class CashierInterfaceController {
     // Handles the cash payment process
     public void handleCashPayment() {
         System.out.println("Processing cash payment...");
+
     }
 
     // Handles the credit card payment process
     public void handleCreditCardPayment() {
         System.out.println("Processing credit card payment...");
+        print.setSelected(false);
         try {
-            input.PutPrice("420");
+            if(totalsum>0) {
+                input.PutPrice(String.valueOf(totalsum));
+            }
+            else{
+                System.out.println("0 dollars");
+            }
         } catch (IOException | InterruptedException e) {
             e.printStackTrace();
         }
