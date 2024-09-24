@@ -35,7 +35,7 @@
    <left>
       <VBox prefHeight="200.0" prefWidth="200.0" spacing="10.0" BorderPane.alignment="CENTER">
          <children>
-            <TextField prefHeight="30.0" promptText=" Enter Barcode" />
+            <TextField fx:id="BarcodeTextField" prefHeight="30.0" promptText=" Enter Barcode" />
             <Button fx:id="addItemButton" minHeight="30.0" mnemonicParsing="false" text="Add Item" />
             <TextField prefHeight="30.0" promptText="Search Products" />
             <ListView fx:id="itemListView" prefHeight="334.0" prefWidth="180.0" />
@@ -49,11 +49,11 @@
    <center>
       <VBox spacing="10.0" BorderPane.alignment="CENTER">
          <children>
-            <TableView prefHeight="345.0" prefWidth="320.0">
+            <TableView fx:id="Product" prefHeight="345.0" prefWidth="320.0">
               <columns>
-                  <TableColumn prefWidth="75.0" text="Product" />
-                  <TableColumn prefWidth="75.0" text="Quantity" />
-                <TableColumn prefWidth="75.0" text="Price" />
+                  <TableColumn fx:id="ProductTextField" prefWidth="75.0" text="Product" />
+                  <TableColumn fx:id="ProductQuantity" prefWidth="75.0" text="Quantity" />
+                <TableColumn fx:id="ProductPrice" prefWidth="75.0" text="Price" />
                 <TableColumn prefWidth="75.0" text="Discount" />
               </columns>
             </TableView>
