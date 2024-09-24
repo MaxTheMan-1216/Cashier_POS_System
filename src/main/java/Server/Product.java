@@ -11,19 +11,20 @@ public class Product{
     String keyWord;
     String price = "0";
     Double vatPro;
-    int vat;
     String barCode;
     String barcode;
     int quantity = 0;
     pricLista priceList = new pricLista();
 
     public Product(String string) throws IOException, InterruptedException {
+        //double priceInt = priceList.priceForProuct(string)*(1+vatPro/100);
         this.barCode = string;
         this.productName = productInfoBarcode(string);
         this.keyWord = productInfoBarcode(string);
         this.price = String.valueOf(priceList.priceForProuct(string)*(1+vatPro/100));
         this.barcode = barcode;
         this.quantity = 1;
+
     }
 
     public String productInfoBarcode(String barcode) throws IOException, InterruptedException {

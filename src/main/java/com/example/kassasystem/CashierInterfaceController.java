@@ -14,6 +14,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 // Controller class for the Cashier Interface, Handles user interactions and business logic for the cashier system.
 public class CashierInterfaceController {
     // FXML annotated fields - these will be injected by the FXMLLoader
+    Double totalsum = 0.0;
     @FXML private Button openCashRegisterButton;
     @FXML private Button addItemButton;
     @FXML private Button addSelectedItemButton;
@@ -86,6 +87,7 @@ public class CashierInterfaceController {
                     if (product.getBarcode().equals(newProduct.getBarcode())) {
                         product.setQuantity(product.getQuantity() + 1);
                         productExists = true;
+                        totalsum += newProduct.getQuantity()*Double.parseDouble(newProduct.getPrice());
                         break;
                     }
                 }
@@ -93,9 +95,12 @@ public class CashierInterfaceController {
                 if (!productExists) {
                     newProduct.setQuantity(1); // Set initial quantity to 1
                     Product.getItems().add(newProduct);
+                    totalsum += newProduct.getQuantity()*Double.parseDouble(newProduct.getPrice());
                 }
 
                 Product.refresh();
+
+                System.out.println("Sum total: "+totalsum);
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -113,6 +118,8 @@ public class CashierInterfaceController {
                     Product.getItems().remove(Product.getSelectionModel().getSelectedItem());
                 }
                 Product.refresh();
+                totalsum = totalsum- Double.parseDouble(Product.getSelectionModel().getSelectedItem().getPrice());
+                System.out.println("Sum total: "+totalsum);
             }
             else{
                 System.out.println("Product not selected");
