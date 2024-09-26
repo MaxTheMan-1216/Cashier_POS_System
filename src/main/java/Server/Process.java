@@ -53,7 +53,7 @@ public class Process {
         return paymentState;
     }
 
-    private static String getElementValue(Element parent, String tagName) { //Finds the value for the given element in the xml string, if not found returns null
+    private String getElementValue(Element parent, String tagName) { //Finds the value for the given element in the xml string, if not found returns null
         NodeList nodeList = parent.getElementsByTagName(tagName);
         if (nodeList.getLength() > 0 && nodeList.item(0).getFirstChild() != null) {
             return nodeList.item(0).getFirstChild().getNodeValue();

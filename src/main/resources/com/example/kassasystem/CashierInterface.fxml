@@ -37,7 +37,8 @@
          <children>
             <TextField fx:id="BarcodeTextField" prefHeight="30.0" promptText=" Enter Barcode" />
             <Button fx:id="addItemButton" minHeight="30.0" mnemonicParsing="false" text="Add Item" />
-            <TextField prefHeight="30.0" promptText="Search Products" />
+            <Button fx:id="SerachButton" minHeight="30.0" mnemonicParsing="false" text="Search" textAlignment="CENTER" />
+            <TextField fx:id="SearchByK" prefHeight="30.0" promptText="Search Products" />
             <ListView fx:id="itemListView" prefHeight="334.0" prefWidth="180.0" />
             <Button fx:id="addSelectedItemButton" mnemonicParsing="false" prefHeight="30.0" text="Add Selected Item" />
          </children>
@@ -60,7 +61,7 @@
             <HBox prefHeight="34.0" prefWidth="794.0" spacing="10.0">
                <children>
                   <Label prefHeight="19.0" prefWidth="50.0" text="Total:" />
-                  <Label fx:id="totalBill" prefHeight="19.0" prefWidth="100.0"/>
+                  <Label fx:id="totalBill" prefHeight="19.0" prefWidth="100.0" />
                </children>
             </HBox>
             <HBox prefHeight="13.0" prefWidth="332.0" spacing="10.0">
@@ -74,9 +75,16 @@
                 <MenuItem mnemonicParsing="false" onAction="#handleCashPayment" text="Cash Payment" />
                   <MenuItem mnemonicParsing="false" onAction="#handleCreditCardPayment" text="Credit Card Payment" />
                 <MenuItem mnemonicParsing="false" onAction="#handleApplyBonusCard" text="Apply Bonus Card" />
+                  <MenuItem mnemonicParsing="false" onAction="#handleSplit" text="Split" />
               </items>
             </MenuButton>
-             <Button fx:id="openCashRegisterButton" text="Open Cash Register" />
+            <HBox prefHeight="100.0" prefWidth="200.0">
+               <children>
+                   <Button fx:id="openCashRegisterButton" text="Open Cash Register" />
+                  <Button fx:id="shelfButton" mnemonicParsing="false" text="Shelf" />
+                  <Button fx:id="ReShelfButton" mnemonicParsing="false" prefHeight="25.0" prefWidth="63.0" text="ReShelf" />
+               </children>
+            </HBox>
             <CheckBox fx:id="print" mnemonicParsing="false" prefHeight="17.0" prefWidth="102.0" text="Receipt Print" />
          </children>
          <padding>

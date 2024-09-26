@@ -28,6 +28,7 @@ public class Product{
     }
 
     public String productInfoBarcode(String barcode) throws IOException, InterruptedException {
+
         String url = "http://localhost:9003/rest/findByBarCode/" + barcode;
 
         HttpClient client = HttpClient.newHttpClient();
