@@ -10,7 +10,7 @@ import static Server.request.httpPOST;
 
 public class input {
 
-    public static void OpenCashBox() throws IOException, InterruptedException {
+    public void OpenCashBox() throws IOException, InterruptedException {
         String cashBoxOpen = "http://localhost:9001/cashbox/open"; // Opens the CashBox
         HttpResponse<String> post = httpPOST(cashBoxOpen);
         System.out.println(post);
@@ -18,7 +18,7 @@ public class input {
     }
 
 
-    public static void PutPrice(String summa) throws IOException, InterruptedException {
+    public String PutPrice(String summa) throws IOException, InterruptedException {
         String cardReaderPostUrl = "http://localhost:9002/cardreader/waitForPayment";
         // Create the HttpClient
         HttpClient client = HttpClient.newHttpClient();
@@ -34,9 +34,9 @@ public class input {
         Process pro = new Process();
         input in = new input();
 
-        System.out.println(pro.Read(in.ReturnStatusCard())); // Prints the payment status
         String cardReaderResetUrl = "http://localhost:9002/cardreader/reset";
         HttpResponse<String> reset = httpPOST(cardReaderResetUrl); //Resets the status
+        return pro.Read(in.ReturnStatusCard());
     }
 
     public String status(){ // Gets the CardReader status
