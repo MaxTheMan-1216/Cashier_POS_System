@@ -62,7 +62,6 @@ public class CashierInterfaceController {
 
     private void setupPaymentMenu() {
         paymentMenuButton.getItems().clear();
-        MenuItem splitPayment = new MenuItem("Split");
         MenuItem cashMenuItem = new MenuItem("Cash Payment");
         MenuItem creditCardMenuItem = new MenuItem("Credit Card Payment");
         MenuItem bonusCardMenuItem = new MenuItem("Apply Bonus Card");
@@ -71,7 +70,7 @@ public class CashierInterfaceController {
         creditCardMenuItem.setOnAction(event -> handleCreditCardPayment());
         bonusCardMenuItem.setOnAction(event -> handleApplyBonusCard());
 
-        paymentMenuButton.getItems().addAll(cashMenuItem, creditCardMenuItem, bonusCardMenuItem, splitPayment);
+        paymentMenuButton.getItems().addAll(cashMenuItem, creditCardMenuItem, bonusCardMenuItem);
     }
 
     private void setupOpenCashRegisterButton() {
@@ -135,7 +134,6 @@ public class CashierInterfaceController {
             itemListView.getItems().clear(); // Clear the item list view after reshelving
         });
     }
-
 
     public void PrintSelected() {
         StringBuilder htmlContent = new StringBuilder();
@@ -243,7 +241,6 @@ public class CashierInterfaceController {
         // Implement cash payment logic here
     }
 
-
     public void handleCreditCardPayment() {
         // Implement credit card payment logic here
     }
@@ -253,6 +250,6 @@ public class CashierInterfaceController {
     }
 
     public void handleSplit(ActionEvent actionEvent) {
-
+        // Handle splitting the payment
     }
 }
