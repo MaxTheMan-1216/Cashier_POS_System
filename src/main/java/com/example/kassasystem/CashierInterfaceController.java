@@ -12,12 +12,17 @@ import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 
 public class CashierInterfaceController {
-    SearchByKeyWord search = new SearchByKeyWord();
-    input in = new input();
 
-    Double totalsum = 0.0;
+    private SearchByKeyWord search = new SearchByKeyWord();
+    private input in = new input();
+    private List<TotalSumObserver> observers = new ArrayList<>();
+    private Double totalsum = 0.0;
+    private TotalSumSubject totalSumSubject;
+
 
     @FXML private Button openCashRegisterButton;
     @FXML private Button addItemButton;
@@ -30,7 +35,7 @@ public class CashierInterfaceController {
     @FXML private Label totalBill;
     @FXML private TextField itemInputField;
     @FXML private MenuButton paymentMenuButton;
-    @FXML private ListView<Product> itemListView;  // Use itemListView here
+    @FXML private ListView<Product> itemListView;
     @FXML private TextField BarcodeTextField;
     @FXML private TableView<Product> ProductTable;
     @FXML private TableColumn<Product, String> ProductTextField;
@@ -42,23 +47,63 @@ public class CashierInterfaceController {
     // Initializes the controller class
     @FXML
     public void initialize() throws IOException, InterruptedException {
+        TotalSumObserver observer = new TotalSumObserver() {
+            @Override
+            public void updateTotalSum(double totalSum) {
+                // Observer's reaction to total sum updates
+                System.out.println("Total sum updated to: " + totalSum);
+            }
+        };
+        addObserver(observer);
+
         ProductTextField.setCellValueFactory(new PropertyValueFactory<>("productName"));
         ProductPrice.setCellValueFactory(new PropertyValueFactory<>("price"));
         ProductQuantity.setCellValueFactory(new PropertyValueFactory<>("quantity"));
         setupOpenCashRegisterButton();
         setupPaymentMenu();
+        setupAddItemButton();
         handleAddItem();
         handleRemoveItem();
-        setupAddItemButton();
         handleAddSelectedItem();
         ShelfCart();
         ReShelfCart();
         print.setOnAction(event -> PrintSelected());
     }
 
-    public void updateTotal(double total) {
-        totalBill.setText(String.format("$%.2f", total));
+    public void addObserver(TotalSumObserver observer) {
+        observers.add(observer);
+        System.out.println("observer: " + observer);
     }
+
+    public void removeObserver(TotalSumObserver observer) {
+        observers.remove(observer);
+    }
+
+    private void notifyObservers() {
+        for (TotalSumObserver observer : observers) {
+            System.out.println("notifyed: "+ observer.toString());
+            observer.updateTotalSum(totalsum);
+        }
+    }
+
+    public void setSubject(TotalSumSubject totalSumSubject) {
+        this.totalSumSubject = totalSumSubject;
+        // Optionally, add this controller as an observer of the total sum if needed
+        totalSumSubject.addObserver(new TotalSumObserver() {
+            @Override
+            public void updateTotalSum(double totalSum) {
+                // Handle updates from TotalSumSubject here, if needed
+            }
+        });
+    }
+
+    public void updateTotal(double total) {
+        this.totalsum = total;
+        totalBill.setText(String.format("$%.2f", total));
+        totalSumSubject.setTotalSum(total);
+        notifyObservers();  // Notify observers about the updated total
+    }
+
 
     private void setupPaymentMenu() {
         paymentMenuButton.getItems().clear();
@@ -94,7 +139,10 @@ public class CashierInterfaceController {
     private void handleAddSelectedItem() {
         addSelectedItemButton.setOnAction(event -> {
             try {
-                AddItems(itemListView.getSelectionModel().getSelectedItem().getBarcode());
+                Product selectedItem = itemListView.getSelectionModel().getSelectedItem();
+                if (selectedItem != null) {
+                    AddItems(selectedItem.getBarcode());
+                }
             } catch (IOException | InterruptedException e) {
                 e.printStackTrace();
             }
@@ -105,9 +153,14 @@ public class CashierInterfaceController {
         try {
             String text = SearchByK.getText();
             if (!text.isEmpty()) {
-                itemListView.getItems().add(search.findProductByKeyWord(text));
+                Product foundProduct = search.findProductByKeyWord(text);
+                if (foundProduct != null) {
+                    itemListView.getItems().add(foundProduct);
+                } else {
+                    System.out.println("Product not found");
+                }
             } else {
-                System.out.println("No keyword found");
+                System.out.println("No keyword entered");
             }
         } catch (IOException | InterruptedException e) {
             e.printStackTrace();
@@ -131,7 +184,7 @@ public class CashierInterfaceController {
                 AddBack(p);
                 System.out.println("Reshelved: " + p.getProductName() + ", Quantity: " + p.getQuantity());
             }
-            itemListView.getItems().clear(); // Clear the item list view after reshelving
+            itemListView.getItems().clear();
         });
     }
 
@@ -156,7 +209,8 @@ public class CashierInterfaceController {
 
     private void saveHtmlFile(String fileName, String content) {
         String directory = "C:/Users/Ebbe Westerberg/project-pvp24-grupp__1-4/PVP_Project_1/";
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(Paths.get(directory + fileName).toAbsolutePath().toString()))) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(
+                Paths.get(directory + fileName).toAbsolutePath().toString()))) {
             writer.write(content);
         } catch (IOException e) {
             e.printStackTrace();
@@ -167,7 +221,11 @@ public class CashierInterfaceController {
         addItemButton.setOnAction(event -> {
             try {
                 String barcode = BarcodeTextField.getText();
-                AddItems(barcode);
+                if (!barcode.isEmpty()) {
+                    AddItems(barcode);
+                } else {
+                    System.out.println("No barcode entered");
+                }
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -176,7 +234,6 @@ public class CashierInterfaceController {
 
     public void AddItems(String barcode) throws IOException, InterruptedException {
         Product newProduct = new Product(barcode);
-
         boolean productExists = false;
 
         for (Product product : ProductTable.getItems()) {
@@ -184,6 +241,7 @@ public class CashierInterfaceController {
                 product.incrementQuantity();
                 productExists = true;
                 totalsum += Double.parseDouble(newProduct.getPrice());
+                break;
             }
         }
 
@@ -195,7 +253,6 @@ public class CashierInterfaceController {
 
         ProductTable.refresh();
         updateTotal(totalsum);
-        System.out.println("Sum total: " + totalsum);
     }
 
     public void AddBack(Product p) {
@@ -206,6 +263,7 @@ public class CashierInterfaceController {
                 product.incrementQuantity();
                 productExists = true;
                 totalsum += Double.parseDouble(p.getPrice());
+                break;
             }
         }
 
@@ -217,7 +275,6 @@ public class CashierInterfaceController {
 
         ProductTable.refresh();
         updateTotal(totalsum);
-        System.out.println("Sum total: " + totalsum);
     }
 
     private void handleRemoveItem() {
@@ -228,7 +285,7 @@ public class CashierInterfaceController {
                     selectedProduct.decrementQuantity();
                     totalsum -= Double.parseDouble(selectedProduct.getPrice());
                 } else {
-                    totalsum -= Double.parseDouble(selectedProduct.getPrice()) * selectedProduct.getQuantity();
+                    totalsum -= Double.parseDouble(selectedProduct.getPrice());
                     ProductTable.getItems().remove(selectedProduct);
                 }
                 ProductTable.refresh();
@@ -252,4 +309,9 @@ public class CashierInterfaceController {
     public void handleSplit(ActionEvent actionEvent) {
         // Handle splitting the payment
     }
+
+    public void handlePartialPayment(ActionEvent actionEvent) {
+        // Handle partial payment
+    }
+
 }
