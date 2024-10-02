@@ -21,28 +21,25 @@ public class CustomerInterfaceController implements TotalSumObserver, Initializa
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        sum = 0.00;  // Start with a sum of 0.00
+        sum = 0.00;
         updateTotalLabel();
     }
 
-    // Set the TotalSumSubject (observable) and register this controller as an observer
     public void setSubject(TotalSumSubject subject) {
         this.totalSumSubject = subject;
         if (this.totalSumSubject != null) {
             this.totalSumSubject.addObserver(this);  // Register as an observer to receive updates
         }
     }
-
-    // This method will be called to update the displayed total sum
     @Override
     public void updateTotalSum(double totalSum) {
-        this.sum = totalSum;  // Update the sum directly
-        updateTotalLabel();   // Update the label to reflect the new total
+        this.sum = totalSum;  // Update the sum
+        updateTotalLabel();   // Update the label
     }
 
     private void updateTotalLabel() {
         if (totalLabel != null) {
-            totalLabel.setText(String.format("$%.2f", sum));  // Format and update the label
+            totalLabel.setText(String.format("$%.2f", sum));
         }
     }
 

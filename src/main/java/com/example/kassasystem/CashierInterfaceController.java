@@ -18,7 +18,7 @@ import java.util.List;
 public class CashierInterfaceController {
 
     private SearchByKeyWord search = new SearchByKeyWord();
-    private input in = new input();
+    input in = new input();
     private List<TotalSumObserver> observers = new ArrayList<>();
     private Double totalsum = 0.0;
     private TotalSumSubject totalSumSubject;
@@ -44,13 +44,11 @@ public class CashierInterfaceController {
     @FXML private CheckBox print;
     @FXML private TextField SearchByK;
 
-    // Initializes the controller class
     @FXML
     public void initialize() throws IOException, InterruptedException {
         TotalSumObserver observer = new TotalSumObserver() {
             @Override
             public void updateTotalSum(double totalSum) {
-                // Observer's reaction to total sum updates
                 System.out.println("Total sum updated to: " + totalSum);
             }
         };
@@ -88,11 +86,9 @@ public class CashierInterfaceController {
 
     public void setSubject(TotalSumSubject totalSumSubject) {
         this.totalSumSubject = totalSumSubject;
-        // Optionally, add this controller as an observer of the total sum if needed
         totalSumSubject.addObserver(new TotalSumObserver() {
             @Override
             public void updateTotalSum(double totalSum) {
-                // Handle updates from TotalSumSubject here, if needed
             }
         });
     }
@@ -101,7 +97,7 @@ public class CashierInterfaceController {
         this.totalsum = total;
         totalBill.setText(String.format("$%.2f", total));
         totalSumSubject.setTotalSum(total);
-        notifyObservers();  // Notify observers about the updated total
+        notifyObservers();
     }
 
 
@@ -112,7 +108,15 @@ public class CashierInterfaceController {
         MenuItem bonusCardMenuItem = new MenuItem("Apply Bonus Card");
 
         cashMenuItem.setOnAction(event -> handleCashPayment());
-        creditCardMenuItem.setOnAction(event -> handleCreditCardPayment());
+        creditCardMenuItem.setOnAction(event -> {
+            try {
+                handleCreditCardPayment();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        });
         bonusCardMenuItem.setOnAction(event -> handleApplyBonusCard());
 
         paymentMenuButton.getItems().addAll(cashMenuItem, creditCardMenuItem, bonusCardMenuItem);
@@ -295,22 +299,24 @@ public class CashierInterfaceController {
     }
 
     public void handleCashPayment() {
-        // Implement cash payment logic here
     }
 
-    public void handleCreditCardPayment() {
-        // Implement credit card payment logic here
+    public void handleCreditCardPayment() throws IOException, InterruptedException {
+        in.PutPrice(String.valueOf(totalsum));
+        if(in.ReturnStatusCard().equals("ACCEPTED")){
+            System.out.println("worked");
+        }
     }
 
     public void handleApplyBonusCard() {
         // Implement bonus card logic here
     }
 
-    public void handleSplit(ActionEvent actionEvent) {
+    public void handleSplit() {
         // Handle splitting the payment
     }
 
-    public void handlePartialPayment(ActionEvent actionEvent) {
+    public void handlePartialPayment() {
         // Handle partial payment
     }
 
