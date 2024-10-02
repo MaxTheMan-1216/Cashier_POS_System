@@ -10,6 +10,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.stage.Stage;
 
 import java.io.BufferedWriter;
 import java.io.FileWriter;
@@ -18,22 +19,6 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
-<<<<<<< HEAD
-import Server.input;
-import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
-
-
-// Controller class for the Cashier Interface, Handles user interactions and business logic for the cashier system.
-public class CashierInterfaceController {
-    input in = new input();
-    SearchByKeyWord search = new SearchByKeyWord();
-    ListView<Product> listView = new ListView();
-
-    // FXML annotated fields - these will be injected by the FXMLLoader
-    Double totalsum = 0.0;
-=======
 public class CashierInterfaceController {
 
     private SearchByKeyWord search = new SearchByKeyWord();
@@ -43,7 +28,6 @@ public class CashierInterfaceController {
     private TotalSumSubject totalSumSubject;
 
 
->>>>>>> a13904281d5ea36d44b9e2943a20ed1a2583c5de
     @FXML private Button openCashRegisterButton;
     @FXML private Button addItemButton;
     @FXML private Button addSelectedItemButton;
@@ -90,7 +74,6 @@ public class CashierInterfaceController {
         print.setOnAction(event -> PrintSelected());
     }
 
-<<<<<<< HEAD
     // Opens a new window for the partial payment process
     @FXML
     private void openPartialPaymentWindow() {
@@ -106,14 +89,9 @@ public class CashierInterfaceController {
         }
     }
 
-    // Updates the total bill label with the latest total amount
-    public void updateTotal(double total) {
-        totalBill.setText(String.format("$%.2f", total));  // Update the total label with formatted total
-=======
     public void addObserver(TotalSumObserver observer) {
         observers.add(observer);
         System.out.println("observer: " + observer);
->>>>>>> a13904281d5ea36d44b9e2943a20ed1a2583c5de
     }
 
     public void removeObserver(TotalSumObserver observer) {
@@ -151,16 +129,15 @@ public class CashierInterfaceController {
         MenuItem cashMenuItem = new MenuItem("Cash Payment");
         MenuItem creditCardMenuItem = new MenuItem("Credit Card Payment");
         MenuItem bonusCardMenuItem = new MenuItem("Apply Bonus Card");
+        MenuItem PartialPaymentMenuItem = new MenuItem("Partial Payment");
+
 
         cashMenuItem.setOnAction(event -> handleCashPayment());
         creditCardMenuItem.setOnAction(event -> handleCreditCardPayment());
         bonusCardMenuItem.setOnAction(event -> handleApplyBonusCard());
-<<<<<<< HEAD
-        PartialPayment.setOnAction(event -> openPartialPaymentWindow());
-=======
->>>>>>> a13904281d5ea36d44b9e2943a20ed1a2583c5de
+        PartialPaymentMenuItem.setOnAction(event -> openPartialPaymentWindow());
 
-        paymentMenuButton.getItems().addAll(cashMenuItem, creditCardMenuItem, bonusCardMenuItem);
+        paymentMenuButton.getItems().addAll(cashMenuItem, creditCardMenuItem, bonusCardMenuItem, PartialPaymentMenuItem);
     }
 
     private void setupOpenCashRegisterButton() {
@@ -351,16 +328,4 @@ public class CashierInterfaceController {
         // Implement bonus card logic here
     }
 
-<<<<<<< HEAD
 }
-=======
-    public void handleSplit(ActionEvent actionEvent) {
-        // Handle splitting the payment
-    }
-
-    public void handlePartialPayment(ActionEvent actionEvent) {
-        // Handle partial payment
-    }
-
-}
->>>>>>> a13904281d5ea36d44b9e2943a20ed1a2583c5de
