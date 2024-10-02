@@ -7,6 +7,9 @@ import javafx.beans.value.ObservableValue;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 
 import java.io.BufferedWriter;
@@ -16,6 +19,8 @@ import java.nio.file.Paths;
 
 import Server.input;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 
 // Controller class for the Cashier Interface, Handles user interactions and business logic for the cashier system.
@@ -23,6 +28,7 @@ public class CashierInterfaceController {
     input in = new input();
     SearchByKeyWord search = new SearchByKeyWord();
     ListView<Product> listView = new ListView();
+
     // FXML annotated fields - these will be injected by the FXMLLoader
     Double totalsum = 0.0;
     @FXML private Button openCashRegisterButton;
@@ -65,7 +71,22 @@ public class CashierInterfaceController {
         print.setOnAction(event -> PrintSelected());
     }
 
+    // Opens a new window for the partial payment process
+    @FXML
+    private void openPartialPaymentWindow() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("PartialPayment.fxml"));
+            Parent root = loader.load();
+            Stage stage = new Stage();
+            stage.setTitle("Partial Payment");
+            stage.setScene(new Scene(root));
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
 
+    // Updates the total bill label with the latest total amount
     public void updateTotal(double total) {
         totalBill.setText(String.format("$%.2f", total));  // Update the total label with formatted total
     }
@@ -82,7 +103,7 @@ public class CashierInterfaceController {
         cashMenuItem.setOnAction(event -> handleCashPayment());
         creditCardMenuItem.setOnAction(event -> handleCreditCardPayment());
         bonusCardMenuItem.setOnAction(event -> handleApplyBonusCard());
-        PartialPayment.setOnAction(event -> handlePartialPayment());
+        PartialPayment.setOnAction(event -> openPartialPaymentWindow());
 
         paymentMenuButton.getItems().addAll(cashMenuItem, creditCardMenuItem, bonusCardMenuItem, PartialPayment);
     }
@@ -319,6 +340,4 @@ public class CashierInterfaceController {
         System.out.println("Applying bonus card...");
     }
 
-    public void handlePartialPayment() {
-    }
 }
