@@ -95,7 +95,7 @@
                       <MenuItem mnemonicParsing="false" onAction="#handleCashPayment" text="Cash Payment" />
                         <MenuItem mnemonicParsing="false" onAction="#handleCreditCardPayment" text="Credit Card Payment" />
                       <MenuItem mnemonicParsing="false" onAction="#handleApplyBonusCard" text="Apply Bonus Card" />
-                        <MenuItem mnemonicParsing="false" onAction="#handlePartialPayment" text="PartialPayment" />
+                        <MenuItem mnemonicParsing="false" onAction="#openPartialPaymentWindow" text="Partial Payment" />
                     </items>
                      <font>
                         <Font name="Times New Roman" size="12.0" />

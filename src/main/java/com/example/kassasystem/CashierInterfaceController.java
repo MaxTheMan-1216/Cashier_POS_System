@@ -5,8 +5,12 @@ import Server.SearchByKeyWord;
 import Server.input;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.stage.Stage;
 
 import java.io.BufferedWriter;
 import java.io.FileWriter;
@@ -68,6 +72,21 @@ public class CashierInterfaceController {
         print.setOnAction(event -> PrintSelected());
     }
 
+    // Opens a new window for the partial payment process
+    @FXML
+    private void openPartialPaymentWindow() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("PartialPayment.fxml"));
+            Parent root = loader.load();
+            Stage stage = new Stage();
+            stage.setTitle("Partial Payment");
+            stage.setScene(new Scene(root));
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
     public void addObserver(TotalSumObserver observer) {
         observers.add(observer);
         System.out.println("observer: " + observer);
@@ -106,6 +125,8 @@ public class CashierInterfaceController {
         MenuItem cashMenuItem = new MenuItem("Cash Payment");
         MenuItem creditCardMenuItem = new MenuItem("Credit Card Payment");
         MenuItem bonusCardMenuItem = new MenuItem("Apply Bonus Card");
+        MenuItem PartialPaymentMenuItem = new MenuItem("Partial Payment");
+
 
         cashMenuItem.setOnAction(event -> handleCashPayment());
         creditCardMenuItem.setOnAction(event -> {
@@ -118,8 +139,9 @@ public class CashierInterfaceController {
             }
         });
         bonusCardMenuItem.setOnAction(event -> handleApplyBonusCard());
+        PartialPaymentMenuItem.setOnAction(event -> openPartialPaymentWindow());
 
-        paymentMenuButton.getItems().addAll(cashMenuItem, creditCardMenuItem, bonusCardMenuItem);
+        paymentMenuButton.getItems().addAll(cashMenuItem, creditCardMenuItem, bonusCardMenuItem, PartialPaymentMenuItem);
     }
 
     private void setupOpenCashRegisterButton() {
