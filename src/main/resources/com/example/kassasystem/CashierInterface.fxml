@@ -59,7 +59,7 @@
    <center>
       <VBox spacing="10.0" BorderPane.alignment="CENTER">
          <children>
-            <TableView fx:id="Product" prefHeight="345.0" prefWidth="320.0">
+            <TableView fx:id="ProductTable" prefHeight="345.0" prefWidth="320.0">
               <columns>
                   <TableColumn fx:id="ProductTextField" prefWidth="75.0" text="Product" />
                   <TableColumn fx:id="ProductQuantity" prefWidth="75.0" text="Quantity" />
