@@ -34,9 +34,11 @@ public class input {
         Process pro = new Process();
         input in = new input();
 
+        String st = pro.Read(in.ReturnStatusCard());
+
         String cardReaderResetUrl = "http://localhost:9002/cardreader/reset";
         HttpResponse<String> reset = httpPOST(cardReaderResetUrl); //Resets the status
-        return pro.Read(in.ReturnStatusCard());
+        return st;
     }
 
     public String status(){ // Gets the CardReader status
@@ -61,7 +63,7 @@ public class input {
                 break;
             }
 
-            Thread.sleep(2000); // 2 second delay so that the programs dont crash
+            Thread.sleep(2000); // 2-second delay so that the programs don't crash
         }
         if(Result==null){
             return "Nothing found";

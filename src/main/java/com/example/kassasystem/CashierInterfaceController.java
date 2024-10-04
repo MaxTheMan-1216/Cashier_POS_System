@@ -75,16 +75,21 @@ public class CashierInterfaceController {
     // Opens a new window for the partial payment process
     @FXML
     private void openPartialPaymentWindow() {
-        try {
+        /*try {
+            TotalSumSubject totalSumSubject = new TotalSumSubject();
             FXMLLoader loader = new FXMLLoader(getClass().getResource("PartialPayment.fxml"));
             Parent root = loader.load();
+            PartialPaymentController controller = loader.getController();
+            controller.setSubject(totalSumSubject);
             Stage stage = new Stage();
             stage.setTitle("Partial Payment");
             stage.setScene(new Scene(root));
             stage.show();
+            notifyObservers();
         } catch (IOException e) {
             e.printStackTrace();
-        }
+        }*/
+
     }
 
     public void addObserver(TotalSumObserver observer) {
@@ -247,6 +252,7 @@ public class CashierInterfaceController {
         addItemButton.setOnAction(event -> {
             try {
                 String barcode = BarcodeTextField.getText();
+
                 if (!barcode.isEmpty()) {
                     AddItems(barcode);
                 } else {
@@ -340,6 +346,7 @@ public class CashierInterfaceController {
 
     public void handlePartialPayment() {
         // Handle partial payment
+
     }
 
 }
