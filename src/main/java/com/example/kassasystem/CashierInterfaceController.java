@@ -3,6 +3,7 @@ package com.example.kassasystem;
 import Server.Product;
 import Server.SearchByKeyWord;
 import Server.input;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -21,6 +22,7 @@ import java.util.List;
 
 public class CashierInterfaceController {
 
+
     private SearchByKeyWord search = new SearchByKeyWord();
     private input in = new input();
     private List<TotalSumObserver> observers = new ArrayList<>();
@@ -37,6 +39,7 @@ public class CashierInterfaceController {
     @FXML private Button shelfButton;
     @FXML private Button ReShelfButton;
     @FXML private Label totalBill;
+    @FXML private TextArea status;
     @FXML private TextField itemInputField;
     @FXML private MenuButton paymentMenuButton;
     @FXML private ListView<Product> itemListView;
@@ -59,7 +62,6 @@ public class CashierInterfaceController {
             }
         };
         addObserver(observer);
-
         ProductTextField.setCellValueFactory(new PropertyValueFactory<>("productName"));
         ProductPrice.setCellValueFactory(new PropertyValueFactory<>("price"));
         ProductQuantity.setCellValueFactory(new PropertyValueFactory<>("quantity"));
@@ -133,7 +135,15 @@ public class CashierInterfaceController {
 
 
         cashMenuItem.setOnAction(event -> handleCashPayment());
-        creditCardMenuItem.setOnAction(event -> handleCreditCardPayment());
+        creditCardMenuItem.setOnAction(event -> {
+            try {
+                handleCreditCardPayment();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        });
         bonusCardMenuItem.setOnAction(event -> handleApplyBonusCard());
         PartialPaymentMenuItem.setOnAction(event -> openPartialPaymentWindow());
 
@@ -320,12 +330,30 @@ public class CashierInterfaceController {
         // Implement cash payment logic here
     }
 
-    public void handleCreditCardPayment() {
+    public void handleCreditCardPayment() throws IOException, InterruptedException {
+        String readStatus = in.PutPrice(totalsum.toString());
+
+        if(readStatus.equals("ACCEPTED")){
+            updateTotal(0.0);
+            System.out.println("payment accepted");
+            ProductTable.getItems().clear();
+            itemListView.getItems().clear();
+            statusCheck("Payment accepted");
+        }
+        else{
+            System.out.println("shit");
+            statusCheck(STR."Payment failed: \{readStatus}");
+        }
+
         // Implement credit card payment logic here
     }
 
     public void handleApplyBonusCard() {
         // Implement bonus card logic here
+    }
+
+    public void statusCheck(String st) {
+        status.setText(st);
     }
 
 }
