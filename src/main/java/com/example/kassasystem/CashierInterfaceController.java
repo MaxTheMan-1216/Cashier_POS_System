@@ -10,10 +10,19 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 
+import javax.imageio.ImageIO;
+import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.io.BufferedWriter;
+import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Paths;
@@ -234,16 +243,85 @@ public class CashierInterfaceController {
                     .append("<td>").append(product.getPrice()).append("</td>")
                     .append("</tr>");
         }
-
         htmlContent.append("</table></body></html>");
-        saveHtmlFile("ProductList.html", htmlContent.toString());
+        String directory = "C:/Users/weste/project-pvp24-grupp__1-4";
+        File directoryFile = new File(directory);
+        if (!directoryFile.exists()) {
+            directoryFile.mkdirs(); // Create directory if it does not exist
+        }
+
+        convertHtmlToJpg(htmlContent.toString(), directory + "/ProductList.jpg"); // Full output path
+
+
     }
 
-    private void saveHtmlFile(String fileName, String content) {
-        String directory = "C:/Users/Ebbe Westerberg/project-pvp24-grupp__1-4/PVP_Project_1/";
+    /*private void saveHtmlFile(String fileName, String content) {
+        String directory = "C:/Users/weste/project-pvp24-grupp__1-4";
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(
                 Paths.get(directory + fileName).toAbsolutePath().toString()))) {
             writer.write(content);
+
+            convertHtmlToJpg(directory + fileName, directory + "ProductList.jpg");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+*/
+    private void convertHtmlToJpg(String htmlContent, String outputImagePath) {
+        int width = 800;  // Set desired width
+        int height = 600; // Set desired height
+        BufferedImage bufferedImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+
+        Graphics2D g2d = bufferedImage.createGraphics();
+
+        // Fill background
+        g2d.setColor(Color.WHITE);
+        g2d.fillRect(0, 0, width, height);
+
+        // Set font
+        g2d.setFont(new Font("Arial", Font.PLAIN, 12));
+        g2d.setColor(Color.BLACK);
+
+        // Draw the table
+        int x = 50; // X position for the table
+        int y = 50; // Y position for the table
+        int rowHeight = 30; // Height of each row
+        int columnWidth = 200; // Width of each column
+
+        // Draw table header
+        g2d.setColor(Color.LIGHT_GRAY);
+        g2d.fillRect(x, y, columnWidth * 3, rowHeight); // Header background
+
+        g2d.setColor(Color.BLACK);
+        g2d.drawRect(x, y, columnWidth * 3, rowHeight); // Header border
+
+        g2d.drawString("Product Name", x + 10, y + 20);
+        g2d.drawString("Quantity", x + columnWidth + 10, y + 20);
+        g2d.drawString("Price", x + columnWidth * 2 + 10, y + 20);
+
+        y += rowHeight; // Move down to the next row
+
+        // Draw the table rows
+        g2d.setColor(Color.BLACK);
+        for (Product product : ProductTable.getItems()) {
+            // Draw each cell for the product information
+            g2d.drawRect(x, y, columnWidth, rowHeight); // Product Name cell
+            g2d.drawString(product.getProductName(), x + 10, y + 20); // Product Name
+
+            g2d.drawRect(x + columnWidth, y, columnWidth, rowHeight); // Quantity cell
+            g2d.drawString(String.valueOf(product.getQuantity()), x + columnWidth + 10, y + 20); // Quantity
+
+            g2d.drawRect(x + columnWidth * 2, y, columnWidth, rowHeight); // Price cell
+            g2d.drawString(product.getPrice(), x + columnWidth * 2 + 10, y + 20); // Price
+
+            y += rowHeight; // Move down for the next row
+        }
+
+        g2d.dispose();
+
+        try {
+            ImageIO.write(bufferedImage, "jpg", new File(outputImagePath));
+            System.out.println("Image saved successfully: " + outputImagePath);
         } catch (IOException e) {
             e.printStackTrace();
         }
