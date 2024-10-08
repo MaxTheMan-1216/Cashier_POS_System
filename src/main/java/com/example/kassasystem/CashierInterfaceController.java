@@ -460,7 +460,7 @@ public class CashierInterfaceController {
         }
         else{
             System.out.println("shit");
-            statusCheck(STR."Payment failed: \{readStatus}");
+            statusCheck("Payment failed: " +readStatus);
         }
 
         // Implement credit card payment logic here
