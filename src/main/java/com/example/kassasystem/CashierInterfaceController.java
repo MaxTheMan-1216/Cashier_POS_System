@@ -39,6 +39,7 @@ public class CashierInterfaceController {
     @FXML private Label totalBill;
     @FXML private TextField itemInputField;
     @FXML private MenuButton paymentMenuButton;
+    @FXML private MenuButton managementMenuButton;
     @FXML private ListView<Product> itemListView;
     @FXML private TextField BarcodeTextField;
     @FXML private TableView<Product> ProductTable;
@@ -65,6 +66,7 @@ public class CashierInterfaceController {
         ProductQuantity.setCellValueFactory(new PropertyValueFactory<>("quantity"));
         setupOpenCashRegisterButton();
         setupPaymentMenu();
+        setupManagementMenu();
         setupAddItemButton();
         handleAddItem();
         handleRemoveItem();
@@ -82,6 +84,33 @@ public class CashierInterfaceController {
             Parent root = loader.load();
             Stage stage = new Stage();
             stage.setTitle("Partial Payment");
+            stage.setScene(new Scene(root));
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void openSalesManagementWindow() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("SalesManagement.fxml"));
+            Parent root = loader.load();
+            Stage stage = new Stage();
+            stage.setTitle("Sales Management");
+            stage.setScene(new Scene(root));
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    @FXML
+    private void openMarketingAnalysisWindow() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("MarketingAnalysis.fxml"));
+            Parent root = loader.load();
+            Stage stage = new Stage();
+            stage.setTitle("Marketing Analysis");
             stage.setScene(new Scene(root));
             stage.show();
         } catch (IOException e) {
@@ -138,6 +167,17 @@ public class CashierInterfaceController {
         PartialPaymentMenuItem.setOnAction(event -> openPartialPaymentWindow());
 
         paymentMenuButton.getItems().addAll(cashMenuItem, creditCardMenuItem, bonusCardMenuItem, PartialPaymentMenuItem);
+    }
+
+    private void setupManagementMenu() {
+        managementMenuButton.getItems().clear();
+        MenuItem  managementMenuItem= new MenuItem("Sales Management");
+        MenuItem  marketingAnalysisMenuItem = new MenuItem("Marketing Analysis");
+
+        managementMenuItem.setOnAction(event -> openSalesManagementWindow());
+        marketingAnalysisMenuItem.setOnAction(event -> openMarketingAnalysisWindow());
+
+        managementMenuButton.getItems().addAll(managementMenuItem, marketingAnalysisMenuItem);
     }
 
     private void setupOpenCashRegisterButton() {
