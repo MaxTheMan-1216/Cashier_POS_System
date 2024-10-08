@@ -168,8 +168,9 @@
             <Label text="Transaction Result">
                <font>
                   <Font name="Times New Roman" size="14.0" />
-               </font></Label>
-            <TextArea prefHeight="100.0" prefWidth="523.0" />
+               </font>
+            </Label>
+            <TextArea fx:id="status" prefHeight="100.0" prefWidth="523.0" />
             <Label text="Shelfed Items">
                <font>
                   <Font name="Times New Roman" size="14.0" />

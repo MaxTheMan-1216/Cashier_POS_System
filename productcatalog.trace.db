@@ -3246,6 +3246,7 @@ ALTER TABLE Product_KEYWORDS ADD CONSTRAINT FK_Product_KEYWORDS_Product_ID FOREI
 10-02 20:49:46 jdbc[2]: exception
 org.h2.jdbc.JdbcSQLException: Table "SEQUENCE" already exists; SQL statement:
 CREATE TABLE SEQUENCE (SEQ_NAME VARCHAR(50) NOT NULL, SEQ_COUNT NUMERIC(38), PRIMARY KEY (SEQ_NAME)) [42101-170]
+<<<<<<< HEAD
 10-04 20:05:17 jdbc[2]: exception
 org.h2.jdbc.JdbcSQLException: Table "PRODUCT" already exists; SQL statement:
 CREATE TABLE PRODUCT (ID BIGINT NOT NULL, BARCODE VARCHAR NOT NULL UNIQUE, NAME VARCHAR NOT NULL, OPTLOCKVERSION BIGINT, VAT NUMERIC(5,2), PRIMARY KEY (ID)) [42101-170]
@@ -3253,6 +3254,15 @@ CREATE TABLE PRODUCT (ID BIGINT NOT NULL, BARCODE VARCHAR NOT NULL UNIQUE, NAME 
 org.h2.jdbc.JdbcSQLException: Table "PRODUCT_KEYWORDS" already exists; SQL statement:
 CREATE TABLE Product_KEYWORDS (Product_ID BIGINT, KEYWORDS VARCHAR) [42101-170]
 10-04 20:05:17 jdbc[2]: exception
+=======
+10-07 22:37:04 jdbc[2]: exception
+org.h2.jdbc.JdbcSQLException: Table "PRODUCT" already exists; SQL statement:
+CREATE TABLE PRODUCT (ID BIGINT NOT NULL, BARCODE VARCHAR NOT NULL UNIQUE, NAME VARCHAR NOT NULL, OPTLOCKVERSION BIGINT, VAT NUMERIC(5,2), PRIMARY KEY (ID)) [42101-170]
+10-07 22:37:04 jdbc[2]: exception
+org.h2.jdbc.JdbcSQLException: Table "PRODUCT_KEYWORDS" already exists; SQL statement:
+CREATE TABLE Product_KEYWORDS (Product_ID BIGINT, KEYWORDS VARCHAR) [42101-170]
+10-07 22:37:04 jdbc[2]: exception
+>>>>>>> 97e27480dfa90fcbd5982e7d4d5e708fc2dd9e3e
 org.h2.jdbc.JdbcSQLException: Constraint "FK_PRODUCT_KEYWORDS_PRODUCT_ID" already exists; SQL statement:
 ALTER TABLE Product_KEYWORDS ADD CONSTRAINT FK_Product_KEYWORDS_Product_ID FOREIGN KEY (Product_ID) REFERENCES PRODUCT (ID) [90045-170]
 	at org.h2.message.DbException.getJdbcSQLException(DbException.java:329)
@@ -3320,6 +3330,7 @@ ALTER TABLE Product_KEYWORDS ADD CONSTRAINT FK_Product_KEYWORDS_Product_ID FOREI
 	at org.mortbay.jetty.HttpConnection.handle(HttpConnection.java:404)
 	at org.mortbay.jetty.bio.SocketConnector$Connection.run(SocketConnector.java:228)
 	at org.mortbay.thread.QueuedThreadPool$PoolThread.run(QueuedThreadPool.java:582)
+<<<<<<< HEAD
 10-04 20:05:17 jdbc[2]: exception
 org.h2.jdbc.JdbcSQLException: Table "SEQUENCE" already exists; SQL statement:
 CREATE TABLE SEQUENCE (SEQ_NAME VARCHAR(50) NOT NULL, SEQ_COUNT NUMERIC(38), PRIMARY KEY (SEQ_NAME)) [42101-170]
@@ -3475,5 +3486,8 @@ ALTER TABLE Product_KEYWORDS ADD CONSTRAINT FK_Product_KEYWORDS_Product_ID FOREI
 	at org.mortbay.jetty.bio.SocketConnector$Connection.run(SocketConnector.java:228)
 	at org.mortbay.thread.QueuedThreadPool$PoolThread.run(QueuedThreadPool.java:582)
 10-07 19:51:38 jdbc[2]: exception
+=======
+10-07 22:37:04 jdbc[2]: exception
+>>>>>>> 97e27480dfa90fcbd5982e7d4d5e708fc2dd9e3e
 org.h2.jdbc.JdbcSQLException: Table "SEQUENCE" already exists; SQL statement:
 CREATE TABLE SEQUENCE (SEQ_NAME VARCHAR(50) NOT NULL, SEQ_COUNT NUMERIC(38), PRIMARY KEY (SEQ_NAME)) [42101-170]
