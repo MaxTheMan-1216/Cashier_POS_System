@@ -48,7 +48,7 @@ public class CashierInterfaceController {
     @FXML private Button shelfButton;
     @FXML private Button ReShelfButton;
     @FXML private Label totalBill;
-    @FXML private TextArea status;
+    @FXML public TextArea status;
     @FXML private TextField itemInputField;
     @FXML private MenuButton paymentMenuButton;
     @FXML private ListView<Product> itemListView;
@@ -165,6 +165,11 @@ public class CashierInterfaceController {
             try {
                 in.OpenCashBox();
                 print.setSelected(false);
+                updateTotal(0.0);
+                System.out.println("payment accepted");
+                ProductTable.getItems().clear();
+                itemListView.getItems().clear();
+                statusCheck("Payment accepted");
             } catch (IOException | InterruptedException e) {
                 e.printStackTrace();
             }
@@ -251,7 +256,7 @@ public class CashierInterfaceController {
             directoryFile.mkdirs(); // Create directory if it does not exist
         }
 
-        convertHtmlToJpg(htmlContent.toString(), directory + "/ProductList.jpg"); // Full output path
+        convertHtmlToJpg(directory + "/ProductList.jpg"); // Full output path
 
 
     }
@@ -268,7 +273,7 @@ public class CashierInterfaceController {
         }
     }
 */
-    private void convertHtmlToJpg(String htmlContent, String outputImagePath) {
+    private void convertHtmlToJpg( String outputImagePath) {
         int width = 800;  // Set desired width
         int height = 600; // Set desired height
         BufferedImage bufferedImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
@@ -407,15 +412,11 @@ public class CashierInterfaceController {
     }
 
     public void handleCashPayment() {
+
     }
 
     public void handleCreditCardPayment() throws IOException, InterruptedException {
-<<<<<<< HEAD
-        in.PutPrice(String.valueOf(totalsum));
-        if(in.ReturnStatusCard().equals("ACCEPTED")){
-            System.out.println("worked");
-        }
-=======
+
         String readStatus = in.PutPrice(totalsum.toString());
 
         if(readStatus.equals("ACCEPTED")){
@@ -427,18 +428,16 @@ public class CashierInterfaceController {
         }
         else{
             System.out.println("shit");
-            statusCheck(STR."Payment failed: \{readStatus}");
+            statusCheck("Payment failed:"+ readStatus);
         }
 
         // Implement credit card payment logic here
->>>>>>> 97e27480dfa90fcbd5982e7d4d5e708fc2dd9e3e
     }
 
     public void handleApplyBonusCard() {
         // Implement bonus card logic here
     }
 
-<<<<<<< HEAD
     public void handleSplit() {
         // Handle splitting the payment
     }
@@ -448,11 +447,8 @@ public class CashierInterfaceController {
 
     }
 
-}
-=======
     public void statusCheck(String st) {
         status.setText(st);
     }
 
 }
->>>>>>> 97e27480dfa90fcbd5982e7d4d5e708fc2dd9e3e
