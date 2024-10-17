@@ -3,7 +3,7 @@ package com.example.kassasystem;
 import Server.Product;
 import Server.SearchByKeyWord;
 import Server.input;
-import javafx.application.Platform;
+
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -87,23 +87,18 @@ public class CashierInterfaceController {
 
     // Opens a new window for the partial payment process
     @FXML
-    private void openPartialPaymentWindow() {
-        /*try {
-            TotalSumSubject totalSumSubject = new TotalSumSubject();
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("PartialPayment.fxml"));
-            Parent root = loader.load();
-            PartialPaymentController controller = loader.getController();
-            controller.setSubject(totalSumSubject);
-            Stage stage = new Stage();
-            stage.setTitle("Partial Payment");
-            stage.setScene(new Scene(root));
-            stage.show();
-            notifyObservers();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }*/
+    public void openPartialPaymentWindow() throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("PartialPayment.fxml"));
+        Parent root = loader.load();
+        PartialPaymentController controller = loader.getController();
+        controller.setTotalsum(getTotalsum());
 
+        Stage stage = new Stage();
+        stage.setTitle("Partial Payment");
+        stage.setScene(new Scene(root));
+        stage.show();
     }
+
 
     @FXML
     private void openSalesManagementWindow() {
@@ -176,15 +171,19 @@ public class CashierInterfaceController {
         cashMenuItem.setOnAction(event -> handleCashPayment());
         creditCardMenuItem.setOnAction(event -> {
             try {
-                handleCreditCardPayment();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            } catch (InterruptedException e) {
+                handleCreditCardPayment(totalsum);
+            } catch (IOException | InterruptedException e) {
                 throw new RuntimeException(e);
             }
         });
         bonusCardMenuItem.setOnAction(event -> handleApplyBonusCard());
-        PartialPaymentMenuItem.setOnAction(event -> openPartialPaymentWindow());
+        PartialPaymentMenuItem.setOnAction(event -> {
+            try {
+                openPartialPaymentWindow();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        });
 
         paymentMenuButton.getItems().addAll(cashMenuItem, creditCardMenuItem, bonusCardMenuItem, PartialPaymentMenuItem);
     }
@@ -452,18 +451,22 @@ public class CashierInterfaceController {
     }
 
     public void handleCashPayment() {
-
+        ProductTable.getItems().clear();
+        itemListView.getItems().clear();
+        statusCheck("Payment accepted");
+        updateTotal(0.0);
     }
 
-    public void handleCreditCardPayment() throws IOException, InterruptedException {
 
-        String readStatus = in.PutPrice(totalsum.toString());
+    public void handleCreditCardPayment(double sum) throws IOException, InterruptedException {
+
+        String readStatus = in.PutPrice(String.valueOf(sum));
 
         if(readStatus.equals("ACCEPTED")){
-            updateTotal(0.0);
             System.out.println("payment accepted");
             ProductTable.getItems().clear();
             itemListView.getItems().clear();
+            updateTotal(0.0);
             statusCheck("Payment accepted");
         }
         else{
@@ -492,5 +495,11 @@ public class CashierInterfaceController {
     public void statusCheck(String st) {
         status.setText(st);
     }
+    public double getTotalsum(){
+        return totalsum;
+    }
 
+
+    public void handleCreditPayment(ActionEvent actionEvent) {
+    }
 }

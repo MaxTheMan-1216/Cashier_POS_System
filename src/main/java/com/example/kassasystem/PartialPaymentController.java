@@ -10,32 +10,29 @@ import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.awt.*;
 import java.io.IOException;
+import java.net.URL;
+import java.util.ResourceBundle;
 
+import com.example.kassasystem.CashierInterfaceController;
 import Server.input;
 
 // Controller for handling the partial payment logic for the partial payment window
-public class PartialPaymentController implements TotalSumObserver {
+public class PartialPaymentController{
     private TotalSumSubject totalSumSubject;
-    private double sum;
-    double prinsum = 0.0;
+    double sum;
+    double prinsum;
 
-
+    CashierInterfaceController cashierInterface = new CashierInterfaceController();
     input in = new input();
     @FXML
     private TextField cashfield;
     @FXML
     private TextField bonusfield;
     @FXML
-    private Label remainingAmountLabel;
+    public Label remainingAmountLabel;
     @FXML
     private Button mpay;
 
-
-    @FXML
-    public void initialize() {
-        sum = 0.00;
-        updateTotalLabel();
-    }
 
 
     @FXML
@@ -44,21 +41,19 @@ public class PartialPaymentController implements TotalSumObserver {
             mpay.setOnAction(event -> {
                 try {
                     in.OpenCashBox();
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                } catch (InterruptedException e) {
+                } catch (IOException | InterruptedException e) {
                     throw new RuntimeException(e);
                 }
-                try {
-                    double paidCash = Double.parseDouble(cashfield.getText());
-                    double paidBonus = Double.parseDouble(bonusfield.getText());
-                    double remainingAmount = sum - paidCash-paidBonus;
+                double x = sum;
+                double paidCash = Double.parseDouble(cashfield.getText());
+                double paidBonus = Double.parseDouble(bonusfield.getText());
+                double remainingAmount = x-paidCash-paidBonus;
 
-                    System.out.println(remainingAmount);
-                    in.PutPrice(String.valueOf(remainingAmount));
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                } catch (InterruptedException e) {
+                System.out.println(remainingAmount);
+                try {
+                    cashierInterface.handleCreditCardPayment(remainingAmount);
+
+                } catch (IOException | InterruptedException e) {
                     throw new RuntimeException(e);
                 }
 
@@ -69,25 +64,16 @@ public class PartialPaymentController implements TotalSumObserver {
         }
     }
 
-    @Override
-    public void updateTotalSum(double totalSum) {
-        System.out.println("updating shit");
-        this.sum = totalSum;
+    public void setTotalsum(double sum) {
+        this.sum = sum;
+        System.out.println("testing "+sum);
         updateTotalLabel();
     }
 
     private void updateTotalLabel() {
         prinsum = sum;
-        if (remainingAmountLabel != null) {
-            remainingAmountLabel.setText(String.format("$%.2f", prinsum));
-        }
+        System.out.println("prinsum "+prinsum);
+        remainingAmountLabel.setText(String.format("$%.2f", prinsum));
     }
 
-    public void setSubject(TotalSumSubject subject) {
-        System.out.println("Connected");
-        this.totalSumSubject = subject;
-        if (this.totalSumSubject != null) {
-            this.totalSumSubject.addObserver(this);  // Register as an observer to receive updates
-        }
-    }
 }

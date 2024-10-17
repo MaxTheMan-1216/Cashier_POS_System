@@ -40,9 +40,9 @@ public class CashierInterface extends Application {
         customerStage.setTitle("Customer Interface");
         customerStage.setScene(new Scene(customerRoot));
         customerStage.show();
-        launchPPayment(totalSumSubject);
+        //launchPPayment(totalSumSubject);
     }
-
+/*
     public void launchPPayment(TotalSumSubject totalSumSubject) throws Exception {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("PartialPayment.fxml"));
         Parent root = loader.load();
@@ -53,7 +53,7 @@ public class CashierInterface extends Application {
         stage.setScene(new Scene(root));
         stage.show();
     }
-
+*/
     public static void main(String[] args) {
         launch(args);
     }
