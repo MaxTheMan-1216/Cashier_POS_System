@@ -52,7 +52,6 @@ public class PartialPaymentController{
                 System.out.println(remainingAmount);
                 try {
                     cashierInterface.handleCreditCardPayment(remainingAmount);
-
                 } catch (IOException | InterruptedException e) {
                     throw new RuntimeException(e);
                 }

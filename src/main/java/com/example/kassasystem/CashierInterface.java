@@ -28,6 +28,7 @@ public class CashierInterface extends Application {
         launchCustomerInterface(totalSumSubject);
     }
 
+
     // Launch the Customer Interface and pass the same TotalSumSubject
     private void launchCustomerInterface(TotalSumSubject totalSumSubject) throws Exception {
         FXMLLoader customerLoader = new FXMLLoader(getClass().getResource("CustomerInterface.fxml"));

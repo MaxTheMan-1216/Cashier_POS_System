@@ -37,6 +37,7 @@ public class CashierInterfaceController {
     private List<TotalSumObserver> observers = new ArrayList<>();
     private Double totalsum = 0.0;
     private TotalSumSubject totalSumSubject;
+    String directory = "C:/Users/weste/project-pvp24-grupp__1-4";
 
 
     @FXML private Button openCashRegisterButton;
@@ -82,7 +83,7 @@ public class CashierInterfaceController {
         handleAddSelectedItem();
         ShelfCart();
         ReShelfCart();
-        print.setOnAction(event -> PrintSelected());
+        print.setOnAction(event -> convertHtmlToJpg(directory + "/ProductList.jpg")); // Full output path);
     }
 
     // Opens a new window for the partial payment process
@@ -176,7 +177,13 @@ public class CashierInterfaceController {
                 throw new RuntimeException(e);
             }
         });
-        bonusCardMenuItem.setOnAction(event -> handleApplyBonusCard());
+        bonusCardMenuItem.setOnAction(event -> {
+            try {
+                handleApplyBonusCard();
+            } catch (IOException | InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        });
         PartialPaymentMenuItem.setOnAction(event -> {
             try {
                 openPartialPaymentWindow();
@@ -274,44 +281,7 @@ public class CashierInterfaceController {
         });
     }
 
-    public void PrintSelected() {
-        StringBuilder htmlContent = new StringBuilder();
-        htmlContent.append("<html><head><title>Receipt</title></head><body>");
-        htmlContent.append("<h1>Receipt</h1>");
-        htmlContent.append("<table border='1'>");
-        htmlContent.append("<tr><th>Product Name</th><th>Quantity</th><th>Price</th></tr>");
 
-        for (Product product : ProductTable.getItems()) {
-            htmlContent.append("<tr>")
-                    .append("<td>").append(product.getProductName()).append("</td>")
-                    .append("<td>").append(product.getQuantity()).append("</td>")
-                    .append("<td>").append(product.getPrice()).append("</td>")
-                    .append("</tr>");
-        }
-        htmlContent.append("</table></body></html>");
-        String directory = "C:/Users/weste/project-pvp24-grupp__1-4";
-        File directoryFile = new File(directory);
-        if (!directoryFile.exists()) {
-            directoryFile.mkdirs(); // Create directory if it does not exist
-        }
-
-        convertHtmlToJpg(directory + "/ProductList.jpg"); // Full output path
-
-
-    }
-
-    /*private void saveHtmlFile(String fileName, String content) {
-        String directory = "C:/Users/weste/project-pvp24-grupp__1-4";
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(
-                Paths.get(directory + fileName).toAbsolutePath().toString()))) {
-            writer.write(content);
-
-            convertHtmlToJpg(directory + fileName, directory + "ProductList.jpg");
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-*/
     private void convertHtmlToJpg( String outputImagePath) {
         int width = 800;  // Set desired width
         int height = 600; // Set desired height
@@ -458,14 +428,18 @@ public class CashierInterfaceController {
     }
 
 
+    public void pay(double sum) throws IOException, InterruptedException {
+        handleCreditCardPayment(sum);
+    }
+
     public void handleCreditCardPayment(double sum) throws IOException, InterruptedException {
 
         String readStatus = in.PutPrice(String.valueOf(sum));
 
         if(readStatus.equals("ACCEPTED")){
             System.out.println("payment accepted");
-            ProductTable.getItems().clear();
-            itemListView.getItems().clear();
+            //ProductTable.getItems().clear();
+            //itemListView.getItems().clear();
             updateTotal(0.0);
             statusCheck("Payment accepted");
         }
@@ -479,7 +453,10 @@ public class CashierInterfaceController {
         // Implement credit card payment logic here
     }
 
-    public void handleApplyBonusCard() {
+    public void handleApplyBonusCard() throws IOException, InterruptedException {
+        Product p = new Product("13255");
+        ProductQuantity.getTableView().getItems().add(p);
+        System.out.println(p.getProductName());
         // Implement bonus card logic here
     }
 
