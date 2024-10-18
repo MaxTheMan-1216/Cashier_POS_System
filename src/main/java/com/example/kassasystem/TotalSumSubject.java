@@ -1,11 +1,16 @@
 package com.example.kassasystem;
 
+import Server.Product;
+import javafx.scene.control.TableView;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class TotalSumSubject {
     private final List<TotalSumObserver> observers = new ArrayList<>();
     private double totalSum = 0.0;
+    private TableView<Product> t;
+    private String string;
 
     public void addObserver(TotalSumObserver observer) {
         if (observer != null) {
@@ -33,10 +38,22 @@ public class TotalSumSubject {
         return totalSum;
     }
 
+    public void updateTextFieldStatus(String status){
+        this.string = status;
+        notifyObservers();
+    }
+
+    public void updateTable(TableView<Product> table) {
+        this.t = table;
+        notifyObservers();
+    }
+
     public void notifyObservers() {
         for (TotalSumObserver observer : observers) {
             System.out.println("Notifying observer: " + observer);
             observer.updateTotalSum(totalSum);
+            observer.updateProductList(t);
+            observer.updateTextField(string);
         }
     }
 }

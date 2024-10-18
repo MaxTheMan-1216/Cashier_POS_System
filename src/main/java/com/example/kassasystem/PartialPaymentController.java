@@ -18,11 +18,14 @@ import Server.input;
 
 // Controller for handling the partial payment logic for the partial payment window
 public class PartialPaymentController{
+
     private TotalSumSubject totalSumSubject;
     double sum;
     double prinsum;
 
-    CashierInterfaceController cashierInterface = new CashierInterfaceController();
+    //CashierInterfaceController cashierInterface = new CashierInterfaceController();
+    private CashierInterfaceController cashierInterface;
+
     input in = new input();
     @FXML
     private TextField cashfield;
@@ -33,7 +36,9 @@ public class PartialPaymentController{
     @FXML
     private Button mpay;
 
-
+    public void setCashierInterface(CashierInterfaceController cashierInterface) {
+        this.cashierInterface = cashierInterface;
+    }
 
     @FXML
     private void handlePartialPayment() {
@@ -51,7 +56,19 @@ public class PartialPaymentController{
 
                 System.out.println(remainingAmount);
                 try {
-                    cashierInterface.handleCreditCardPayment(remainingAmount);
+                    if(remainingAmount<0){
+                        cashierInterface.handleCreditCardPayment(remainingAmount);
+                        setTotalsum(0);
+                        cashfield.clear();
+                        bonusfield.clear();
+                        updateTotalLabel();
+                        cashierInterface.clearStuf();
+                    }
+                    setTotalsum(0);
+                    cashfield.clear();
+                    bonusfield.clear();
+                    updateTotalLabel();
+                    cashierInterface.clearStuf();
                 } catch (IOException | InterruptedException e) {
                     throw new RuntimeException(e);
                 }
