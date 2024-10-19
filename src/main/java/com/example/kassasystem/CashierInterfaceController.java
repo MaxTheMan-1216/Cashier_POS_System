@@ -19,10 +19,6 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 
-import javax.imageio.ImageIO;
-import java.awt.*;
-import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,7 +28,7 @@ public class CashierInterfaceController {
 
     private SearchByKeyWord search = new SearchByKeyWord();
     ReadBonus bonus = new ReadBonus();
-
+    private double discountProcent = 0.1;
     PrintReceip re = new PrintReceip();
     input in = new input();
     private List<TotalSumObserver> observers = new ArrayList<>();
@@ -94,6 +90,7 @@ public class CashierInterfaceController {
         handleAddItem();
         handleRemoveItem();
         handleAddSelectedItem();
+        handleApplyDiscount();
         ShelfCart();
         ReShelfCart();
         print.setOnAction(event -> re.convertHtmlToJpg(directory + "/ProductList.jpg",ProductTable)); // Full output path);
@@ -445,6 +442,45 @@ public class CashierInterfaceController {
         totalSumSubject.updateTable(table);
     }
 
+    public void handleApplyDiscount() {
+        applyDiscountButton.setOnAction(event -> {
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("DiscountManagement.fxml"));
+                Parent root = loader.load();
+                DiscountController discountController = loader.getController(); // Get the controller
+                Stage discountStage = new Stage();
+                discountStage.setTitle("Discount Management");
+                discountStage.setScene(new Scene(root));
+                discountStage.show();
+
+                discountStage.setOnHidden(windowEvent -> {
+                    double discountProcent = discountController.getDiscount(); // Fetch the discount value
+                    Product product = ProductTable.getSelectionModel().getSelectedItem();
+
+                    if (product != null) {
+                        double sum = Double.parseDouble(product.getPrice());
+                        double newSum = sum * (1 - discountProcent/100); // Apply the discount
+                        product.setPrice(String.valueOf(newSum));
+                        recalculateTotalSum();
+                        updateTotal(totalsum);
+                        ProductTable.refresh();
+                    } else {
+                        System.out.println("No product selected for discount.");
+                    }
+                });
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        });
+    }
+
+
+    private void recalculateTotalSum() { // Fritt fram o flytta på de här
+        totalsum = (double) 0;
+        for (Product product : ProductTable.getItems()) {
+            totalsum += Double.parseDouble(product.getPrice()) * product.getQuantity();
+        }
+    }
 
     public void handleCreditPayment(ActionEvent actionEvent) {
     }
