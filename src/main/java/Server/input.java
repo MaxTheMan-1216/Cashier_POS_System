@@ -34,6 +34,7 @@ public class input {
         Process pro = new Process();
         input in = new input();
 
+
         return pro.Read(in.ReturnStatusCard());
     }
 
@@ -59,7 +60,7 @@ public class input {
                 break;
             }
 
-            Thread.sleep(2000); // 2 second delay so that the programs dont crash
+            Thread.sleep(2000); // 2-second delay so that the programs don't crash
         }
         if(Result==null){
             String cardReaderResetUrl = "http://localhost:9002/cardreader/reset";

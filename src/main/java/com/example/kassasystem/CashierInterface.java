@@ -28,6 +28,7 @@ public class CashierInterface extends Application {
         launchCustomerInterface(totalSumSubject);
     }
 
+
     // Launch the Customer Interface and pass the same TotalSumSubject
     private void launchCustomerInterface(TotalSumSubject totalSumSubject) throws Exception {
         FXMLLoader customerLoader = new FXMLLoader(getClass().getResource("CustomerInterface.fxml"));
@@ -40,8 +41,20 @@ public class CashierInterface extends Application {
         customerStage.setTitle("Customer Interface");
         customerStage.setScene(new Scene(customerRoot));
         customerStage.show();
+        //launchPPayment(totalSumSubject);
     }
-
+/*
+    public void launchPPayment(TotalSumSubject totalSumSubject) throws Exception {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("PartialPayment.fxml"));
+        Parent root = loader.load();
+        PartialPaymentController controller = loader.getController();
+        controller.setSubject(totalSumSubject);
+        Stage stage = new Stage();
+        stage.setTitle("Partial Payment");
+        stage.setScene(new Scene(root));
+        stage.show();
+    }
+*/
     public static void main(String[] args) {
         launch(args);
     }

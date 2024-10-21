@@ -73,8 +73,12 @@ public class Product {
         return price;
     }
 
+
     public String getBarcode() {
         return barCode;
+    }
+    public void setPrice(String price) {
+        this.price = price;
     }
 
     public int getQuantity() {

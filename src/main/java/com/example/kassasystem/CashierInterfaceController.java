@@ -1,9 +1,10 @@
 package com.example.kassasystem;
 
+import Bonus.ReadBonus;
 import Server.Product;
 import Server.SearchByKeyWord;
 import Server.input;
-import javafx.application.Platform;
+
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -18,14 +19,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 
-import javax.imageio.ImageIO;
-import java.awt.*;
-import java.awt.image.BufferedImage;
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,10 +27,14 @@ public class CashierInterfaceController {
 
 
     private SearchByKeyWord search = new SearchByKeyWord();
-    private input in = new input();
+    ReadBonus bonus = new ReadBonus();
+    private double discountProcent = 0.1;
+    PrintReceip re = new PrintReceip();
+    input in = new input();
     private List<TotalSumObserver> observers = new ArrayList<>();
     private Double totalsum = 0.0;
     private TotalSumSubject totalSumSubject;
+    String directory = "C:/Users/weste/project-pvp24-grupp__1-4";
 
 
     @FXML private Button openCashRegisterButton;
@@ -48,9 +46,10 @@ public class CashierInterfaceController {
     @FXML private Button shelfButton;
     @FXML private Button ReShelfButton;
     @FXML private Label totalBill;
-    @FXML private TextArea status;
+    @FXML public TextArea status;
     @FXML private TextField itemInputField;
     @FXML private MenuButton paymentMenuButton;
+    @FXML private MenuButton managementMenuButton;
     @FXML private ListView<Product> itemListView;
     @FXML private TextField BarcodeTextField;
     @FXML private TableView<Product> ProductTable;
@@ -60,15 +59,25 @@ public class CashierInterfaceController {
     @FXML private CheckBox print;
     @FXML private TextField SearchByK;
 
-    // Initializes the controller class
     @FXML
     public void initialize() throws IOException, InterruptedException {
         TotalSumObserver observer = new TotalSumObserver() {
             @Override
             public void updateTotalSum(double totalSum) {
-                // Observer's reaction to total sum updates
                 System.out.println("Total sum updated to: " + totalSum);
             }
+
+            @Override
+            public void updateProductList(TableView<Product> talbe) {
+
+            }
+
+            @Override
+            public void updateTextField(String text) {
+
+            }
+
+
         };
         addObserver(observer);
         ProductTextField.setCellValueFactory(new PropertyValueFactory<>("productName"));
@@ -76,23 +85,52 @@ public class CashierInterfaceController {
         ProductQuantity.setCellValueFactory(new PropertyValueFactory<>("quantity"));
         setupOpenCashRegisterButton();
         setupPaymentMenu();
+        setupManagementMenu();
         setupAddItemButton();
         handleAddItem();
         handleRemoveItem();
         handleAddSelectedItem();
+        handleApplyDiscount();
         ShelfCart();
         ReShelfCart();
-        print.setOnAction(event -> PrintSelected());
+        print.setOnAction(event -> re.convertHtmlToJpg(directory + "/ProductList.jpg",ProductTable)); // Full output path);
     }
 
     // Opens a new window for the partial payment process
     @FXML
-    private void openPartialPaymentWindow() {
+    public void openPartialPaymentWindow() throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("PartialPayment.fxml"));
+        Parent root = loader.load();
+        PartialPaymentController controller = loader.getController();
+        controller.setTotalsum(getTotalsum());
+        controller.setCashierInterface(this);
+        Stage stage = new Stage();
+        stage.setTitle("Partial Payment");
+        stage.setScene(new Scene(root));
+        stage.show();
+    }
+
+
+    @FXML
+    private void openSalesManagementWindow() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("PartialPayment.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("SalesManagement.fxml"));
             Parent root = loader.load();
             Stage stage = new Stage();
-            stage.setTitle("Partial Payment");
+            stage.setTitle("Sales Management");
+            stage.setScene(new Scene(root));
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    @FXML
+    private void openMarketingAnalysisWindow() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("MarketingAnalysis.fxml"));
+            Parent root = loader.load();
+            Stage stage = new Stage();
+            stage.setTitle("Marketing Analysis");
             stage.setScene(new Scene(root));
             stage.show();
         } catch (IOException e) {
@@ -113,17 +151,29 @@ public class CashierInterfaceController {
         for (TotalSumObserver observer : observers) {
             System.out.println("notifyed: "+ observer.toString());
             observer.updateTotalSum(totalsum);
+            observer.updateProductList(ProductTable);
+            observer.updateTextField(status.getText());
         }
     }
 
     public void setSubject(TotalSumSubject totalSumSubject) {
         this.totalSumSubject = totalSumSubject;
-        // Optionally, add this controller as an observer of the total sum if needed
         totalSumSubject.addObserver(new TotalSumObserver() {
             @Override
             public void updateTotalSum(double totalSum) {
-                // Handle updates from TotalSumSubject here, if needed
             }
+
+            @Override
+            public void updateProductList(TableView<Product> talbe) {
+
+            }
+
+            @Override
+            public void updateTextField(String text) {
+
+            }
+
+
         });
     }
 
@@ -131,7 +181,7 @@ public class CashierInterfaceController {
         this.totalsum = total;
         totalBill.setText(String.format("$%.2f", total));
         totalSumSubject.setTotalSum(total);
-        notifyObservers();  // Notify observers about the updated total
+        notifyObservers();
     }
 
 
@@ -146,17 +196,38 @@ public class CashierInterfaceController {
         cashMenuItem.setOnAction(event -> handleCashPayment());
         creditCardMenuItem.setOnAction(event -> {
             try {
-                handleCreditCardPayment();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            } catch (InterruptedException e) {
+                handleCreditCardPayment(totalsum);
+            } catch (IOException | InterruptedException e) {
                 throw new RuntimeException(e);
             }
         });
-        bonusCardMenuItem.setOnAction(event -> handleApplyBonusCard());
-        PartialPaymentMenuItem.setOnAction(event -> openPartialPaymentWindow());
+        bonusCardMenuItem.setOnAction(event -> {
+            try {
+                handleApplyBonusCard();
+            } catch (IOException | InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        });
+        PartialPaymentMenuItem.setOnAction(event -> {
+            try {
+                openPartialPaymentWindow();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        });
 
         paymentMenuButton.getItems().addAll(cashMenuItem, creditCardMenuItem, bonusCardMenuItem, PartialPaymentMenuItem);
+    }
+
+    private void setupManagementMenu() {
+        managementMenuButton.getItems().clear();
+        MenuItem  managementMenuItem= new MenuItem("Sales Management");
+        MenuItem  marketingAnalysisMenuItem = new MenuItem("Marketing Analysis");
+
+        managementMenuItem.setOnAction(event -> openSalesManagementWindow());
+        marketingAnalysisMenuItem.setOnAction(event -> openMarketingAnalysisWindow());
+
+        managementMenuButton.getItems().addAll(managementMenuItem, marketingAnalysisMenuItem);
     }
 
     private void setupOpenCashRegisterButton() {
@@ -164,6 +235,11 @@ public class CashierInterfaceController {
             try {
                 in.OpenCashBox();
                 print.setSelected(false);
+                updateTotal(0.0);
+                System.out.println("payment accepted");
+                ProductTable.getItems().clear();
+                itemListView.getItems().clear();
+                statusCheck("Payment accepted");
             } catch (IOException | InterruptedException e) {
                 e.printStackTrace();
             }
@@ -229,108 +305,14 @@ public class CashierInterfaceController {
         });
     }
 
-    public void PrintSelected() {
-        StringBuilder htmlContent = new StringBuilder();
-        htmlContent.append("<html><head><title>Receipt</title></head><body>");
-        htmlContent.append("<h1>Receipt</h1>");
-        htmlContent.append("<table border='1'>");
-        htmlContent.append("<tr><th>Product Name</th><th>Quantity</th><th>Price</th></tr>");
-
-        for (Product product : ProductTable.getItems()) {
-            htmlContent.append("<tr>")
-                    .append("<td>").append(product.getProductName()).append("</td>")
-                    .append("<td>").append(product.getQuantity()).append("</td>")
-                    .append("<td>").append(product.getPrice()).append("</td>")
-                    .append("</tr>");
-        }
-        htmlContent.append("</table></body></html>");
-        String directory = "C:/Users/weste/project-pvp24-grupp__1-4";
-        File directoryFile = new File(directory);
-        if (!directoryFile.exists()) {
-            directoryFile.mkdirs(); // Create directory if it does not exist
-        }
-
-        convertHtmlToJpg(htmlContent.toString(), directory + "/ProductList.jpg"); // Full output path
 
 
-    }
-
-    /*private void saveHtmlFile(String fileName, String content) {
-        String directory = "C:/Users/weste/project-pvp24-grupp__1-4";
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(
-                Paths.get(directory + fileName).toAbsolutePath().toString()))) {
-            writer.write(content);
-
-            convertHtmlToJpg(directory + fileName, directory + "ProductList.jpg");
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-*/
-    private void convertHtmlToJpg(String htmlContent, String outputImagePath) {
-        int width = 800;  // Set desired width
-        int height = 600; // Set desired height
-        BufferedImage bufferedImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
-
-        Graphics2D g2d = bufferedImage.createGraphics();
-
-        // Fill background
-        g2d.setColor(Color.WHITE);
-        g2d.fillRect(0, 0, width, height);
-
-        // Set font
-        g2d.setFont(new Font("Arial", Font.PLAIN, 12));
-        g2d.setColor(Color.BLACK);
-
-        // Draw the table
-        int x = 50; // X position for the table
-        int y = 50; // Y position for the table
-        int rowHeight = 30; // Height of each row
-        int columnWidth = 200; // Width of each column
-
-        // Draw table header
-        g2d.setColor(Color.LIGHT_GRAY);
-        g2d.fillRect(x, y, columnWidth * 3, rowHeight); // Header background
-
-        g2d.setColor(Color.BLACK);
-        g2d.drawRect(x, y, columnWidth * 3, rowHeight); // Header border
-
-        g2d.drawString("Product Name", x + 10, y + 20);
-        g2d.drawString("Quantity", x + columnWidth + 10, y + 20);
-        g2d.drawString("Price", x + columnWidth * 2 + 10, y + 20);
-
-        y += rowHeight; // Move down to the next row
-
-        // Draw the table rows
-        g2d.setColor(Color.BLACK);
-        for (Product product : ProductTable.getItems()) {
-            // Draw each cell for the product information
-            g2d.drawRect(x, y, columnWidth, rowHeight); // Product Name cell
-            g2d.drawString(product.getProductName(), x + 10, y + 20); // Product Name
-
-            g2d.drawRect(x + columnWidth, y, columnWidth, rowHeight); // Quantity cell
-            g2d.drawString(String.valueOf(product.getQuantity()), x + columnWidth + 10, y + 20); // Quantity
-
-            g2d.drawRect(x + columnWidth * 2, y, columnWidth, rowHeight); // Price cell
-            g2d.drawString(product.getPrice(), x + columnWidth * 2 + 10, y + 20); // Price
-
-            y += rowHeight; // Move down for the next row
-        }
-
-        g2d.dispose();
-
-        try {
-            ImageIO.write(bufferedImage, "jpg", new File(outputImagePath));
-            System.out.println("Image saved successfully: " + outputImagePath);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
 
     private void handleAddItem() {
         addItemButton.setOnAction(event -> {
             try {
                 String barcode = BarcodeTextField.getText();
+
                 if (!barcode.isEmpty()) {
                     AddItems(barcode);
                 } else {
@@ -360,7 +342,8 @@ public class CashierInterfaceController {
             ProductTable.getItems().add(newProduct);
             totalsum += Double.parseDouble(newProduct.getPrice());
         }
-
+        UpdateTableView(ProductTable);
+        notifyObservers();
         ProductTable.refresh();
         updateTotal(totalsum);
     }
@@ -398,40 +381,108 @@ public class CashierInterfaceController {
                     totalsum -= Double.parseDouble(selectedProduct.getPrice());
                     ProductTable.getItems().remove(selectedProduct);
                 }
+
+                UpdateTableView(ProductTable);
                 ProductTable.refresh();
                 updateTotal(totalsum);
+                notifyObservers();
             }
         });
     }
 
     public void handleCashPayment() {
-        // Implement cash payment logic here
+        ProductTable.getItems().clear();
+        itemListView.getItems().clear();
+        statusCheck("Payment accepted");
+        updateTotal(0.0);
     }
 
-    public void handleCreditCardPayment() throws IOException, InterruptedException {
-        String readStatus = in.PutPrice(totalsum.toString());
+
+
+
+    public void handleCreditCardPayment(double sum) throws IOException, InterruptedException {
+
+        String readStatus = in.PutPrice(String.valueOf(sum));
 
         if(readStatus.equals("ACCEPTED")){
-            updateTotal(0.0);
             System.out.println("payment accepted");
-            ProductTable.getItems().clear();
-            itemListView.getItems().clear();
+            clearStuf();
             statusCheck("Payment accepted");
         }
         else{
             System.out.println("shit");
+
             statusCheck("Payment failed: "+readStatus);
+
         }
 
         // Implement credit card payment logic here
     }
+    public void clearStuf(){
+        ProductTable.getItems().clear();
+        itemListView.getItems().clear();
+        updateTotal(0.0);
+    }
 
-    public void handleApplyBonusCard() {
+    public void handleApplyBonusCard() throws IOException, InterruptedException {
+        bonus.requestBonusInfo("1");
         // Implement bonus card logic here
     }
 
+
     public void statusCheck(String st) {
+        totalSumSubject.updateTextFieldStatus(st);
         status.setText(st);
+    }
+    public double getTotalsum(){
+        return totalsum;
+    }
+
+    public void UpdateTableView(TableView<Product> table){
+        totalSumSubject.updateTable(table);
+    }
+
+    public void handleApplyDiscount() {
+        applyDiscountButton.setOnAction(event -> {
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("DiscountManagement.fxml"));
+                Parent root = loader.load();
+                DiscountController discountController = loader.getController(); // Get the controller
+                Stage discountStage = new Stage();
+                discountStage.setTitle("Discount Management");
+                discountStage.setScene(new Scene(root));
+                discountStage.show();
+
+                discountStage.setOnHidden(windowEvent -> {
+                    double discountProcent = discountController.getDiscount(); // Fetch the discount value
+                    Product product = ProductTable.getSelectionModel().getSelectedItem();
+
+                    if (product != null) {
+                        double sum = Double.parseDouble(product.getPrice());
+                        double newSum = sum * (1 - discountProcent/100); // Apply the discount
+                        product.setPrice(String.valueOf(newSum));
+                        recalculateTotalSum();
+                        updateTotal(totalsum);
+                        ProductTable.refresh();
+                    } else {
+                        System.out.println("No product selected for discount.");
+                    }
+                });
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        });
+    }
+
+
+    private void recalculateTotalSum() { // Fritt fram o flytta på de här
+        totalsum = (double) 0;
+        for (Product product : ProductTable.getItems()) {
+            totalsum += Double.parseDouble(product.getPrice()) * product.getQuantity();
+        }
+    }
+
+    public void handleCreditPayment(ActionEvent actionEvent) {
     }
 
 }
