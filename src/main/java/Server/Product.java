@@ -5,6 +5,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import Sale.ProductManager;
 
 public class Product {
     private String productName;
@@ -13,14 +14,14 @@ public class Product {
     private Double vatPro;
     private String barCode;
     private int quantity;
-    private pricLista priceList = new pricLista();
+    private ProductManager manage = new ProductManager("C:/Users/weste/project-pvp24-grupp__1-4/Produktpriser.txt");
 
     // Constructor
     public Product(String barcode) throws IOException, InterruptedException {
         this.barCode = barcode;
         this.productName = productInfoBarcode(barcode);
         this.keyWord = productInfoBarcode(barcode);
-        this.price = String.valueOf(priceList.priceForProuct(barcode) * (1 + vatPro / 100));
+        this.price = String.valueOf(manage.getPriceByBarcode(barcode) * (1 + vatPro / 100));
         this.quantity = 1;  // Initial quantity set to 1
     }
 
