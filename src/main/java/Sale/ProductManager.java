@@ -1,6 +1,7 @@
 package Sale;
 
 import Sale.priceoffer;
+import com.example.kassasystem.CashierInterfaceController;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -75,7 +76,8 @@ public class ProductManager {
     // Method to add a special offer
     public void addSpecialOffer(String productName, double discountPercentage, LocalDate startDate, LocalDate endDate, boolean isForBonusCustomers) {
         priceoffer offer = new priceoffer(productName, discountPercentage, startDate, endDate, isForBonusCustomers);
-        specialOffers.add(offer);
+        CashierInterfaceController controller = new CashierInterfaceController();
+        controller.recalculateTotalSum();
     }
 
     // Method to display all special offers
@@ -91,28 +93,5 @@ public class ProductManager {
         }
     }
 
-    public static void main(String[] args) {
-        ProductManager pm = new ProductManager("products.txt");
 
-        // Add a special offer
-        pm.addSpecialOffer("Laptop", 15.0, LocalDate.now(), LocalDate.now().plusDays(30), false);
-        pm.addSpecialOffer("Phone", 10.0, LocalDate.now(), LocalDate.now().plusDays(15), true);
-
-        // Display special offers
-        pm.displaySpecialOffers();
-
-        // Example usage of price methods
-        String barcodeToRead = "123456789"; // Sample barcode
-        double price = pm.getPriceByBarcode(barcodeToRead);
-        System.out.println("Price for barcode " + barcodeToRead + ": " + price);
-
-        String barcodeToUpdate = "123456789"; // Sample barcode to update
-        double newPrice = 29.99; // New price to set
-        boolean isUpdated = pm.updatePriceByBarcode(barcodeToUpdate, newPrice);
-        if (isUpdated) {
-            System.out.println("Price updated for barcode " + barcodeToUpdate);
-        } else {
-            System.out.println("Barcode " + barcodeToUpdate + " not found.");
-        }
-    }
 }

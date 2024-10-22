@@ -1,6 +1,7 @@
 package com.example.kassasystem;
 
 import Bonus.ReadBonus;
+import Sale.SaleAnalytics;
 import Server.Product;
 import Server.SearchByKeyWord;
 import Server.input;
@@ -18,14 +19,15 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
-
+import java.time.LocalDate;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+
 public class CashierInterfaceController {
 
-
+    private SaleAnalytics analytics = new SaleAnalytics();
     private SearchByKeyWord search = new SearchByKeyWord();
     ReadBonus bonus = new ReadBonus();
     private double discountProcent = 0.1;
@@ -391,6 +393,9 @@ public class CashierInterfaceController {
     }
 
     public void handleCashPayment() {
+        LocalDate currentDate = LocalDate.now();
+        analytics.storeSoldItems(ProductTable,currentDate);
+        System.out.println("anal");
         ProductTable.getItems().clear();
         itemListView.getItems().clear();
         statusCheck("Payment accepted");
@@ -419,6 +424,8 @@ public class CashierInterfaceController {
         // Implement credit card payment logic here
     }
     public void clearStuf(){
+        LocalDate currentDate = LocalDate.now();
+        analytics.storeSoldItems(ProductTable,currentDate);
         ProductTable.getItems().clear();
         itemListView.getItems().clear();
         updateTotal(0.0);
@@ -475,7 +482,7 @@ public class CashierInterfaceController {
     }
 
 
-    private void recalculateTotalSum() { // Fritt fram o flytta på de här
+    public void recalculateTotalSum() { // Fritt fram o flytta på de här
         totalsum = (double) 0;
         for (Product product : ProductTable.getItems()) {
             totalsum += Double.parseDouble(product.getPrice()) * product.getQuantity();
