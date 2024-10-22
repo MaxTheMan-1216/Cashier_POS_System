@@ -425,6 +425,7 @@ public class CashierInterfaceController {
     }
 
     public void handleApplyBonusCard() throws IOException, InterruptedException {
+
         bonus.requestBonusInfo("1");
         // Implement bonus card logic here
     }

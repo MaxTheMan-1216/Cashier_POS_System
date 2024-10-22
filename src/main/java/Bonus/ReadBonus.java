@@ -8,7 +8,8 @@ import java.net.http.HttpResponse;
 
 public class ReadBonus {
 
-    public String getBCustomerByNum(){
+    public String getBCustomerByNum(String num) throws IOException, InterruptedException {
+        requestBonusInfo(num);
 
 
         return "";
@@ -20,7 +21,6 @@ public class ReadBonus {
         HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
-                //.header("Accept", "application/json")
                 .GET()  // HTTP GET request
                 .build();
 
@@ -28,5 +28,7 @@ public class ReadBonus {
         System.out.println(status.body());
         return status.body();
     }
+
+
 
 }
