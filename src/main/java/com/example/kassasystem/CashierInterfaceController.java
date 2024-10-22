@@ -5,6 +5,9 @@ import Sale.SaleAnalytics;
 import Server.Product;
 import Server.SearchByKeyWord;
 import Server.input;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
+import javafx.util.Callback;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -22,10 +25,15 @@ import javafx.stage.Stage;
 import java.time.LocalDate;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import javafx.stage.Modality;
+
 
 
 public class CashierInterfaceController {
+    private Stage primaryStage;
 
     private SaleAnalytics analytics = new SaleAnalytics();
     private SearchByKeyWord search = new SearchByKeyWord();
@@ -60,6 +68,8 @@ public class CashierInterfaceController {
     @FXML private TableColumn<Product, String> ProductPrice;
     @FXML private CheckBox print;
     @FXML private TextField SearchByK;
+    private Map<Product, Integer> productQuantityMap = new HashMap<>();
+
 
     @FXML
     public void initialize() throws IOException, InterruptedException {
@@ -98,6 +108,10 @@ public class CashierInterfaceController {
         print.setOnAction(event -> re.convertHtmlToJpg(directory + "/ProductList.jpg",ProductTable)); // Full output path);
     }
 
+    public void setPrimaryStage(Stage stage) {
+        this.primaryStage = stage;
+    }
+
     // Opens a new window for the partial payment process
     @FXML
     public void openPartialPaymentWindow() throws IOException {
@@ -112,6 +126,19 @@ public class CashierInterfaceController {
         stage.show();
     }
 
+    private void launchMakePaymentUI() throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("MakePayment.fxml"));
+        Parent root = loader.load();
+        Stage paymentStage = new Stage();
+        paymentStage.setTitle("Make Payment");
+        paymentStage.setScene(new Scene(root));
+
+        // Set the stage to be modal (optional, to block interaction with the main window)
+        paymentStage.initOwner(primaryStage);
+        paymentStage.initModality(Modality.WINDOW_MODAL); // Makes the payment window modal
+
+        paymentStage.showAndWait(); // Wait for the payment window to close
+    }
 
     @FXML
     private void openSalesManagementWindow() {
@@ -285,7 +312,7 @@ public class CashierInterfaceController {
             e.printStackTrace();
         }
     }
-
+/*
     public void ShelfCart() {
         shelfButton.setOnAction(event -> {
             for (Product p : ProductTable.getItems()) {
@@ -306,7 +333,34 @@ public class CashierInterfaceController {
             itemListView.getItems().clear();
         });
     }
+*/
 
+    public void ShelfCart() {
+        shelfButton.setOnAction(event -> {
+            for (Product p : ProductTable.getItems()) {
+                if (p.getQuantity() > 0) {
+                    itemListView.getItems().add(p);
+                    // Store the original product quantity safely
+                    productQuantityMap.put(p, p.getQuantity());
+                    System.out.println("Shelving: " + p.getProductName() + ", Quantity: " + p.getQuantity());
+                }
+            }
+        });
+    }
+
+    public void ReShelfCart() {
+        ReShelfButton.setOnAction(event -> {
+            for (Product p : itemListView.getItems()) {
+                // Retrieve the original quantity from the map
+                int originalQuantity = productQuantityMap.getOrDefault(p, 0);
+                p.setQuantity(originalQuantity);
+                AddBack(p); // This method adds the product back with the correct quantity
+                System.out.println("Reshelved: " + p.getProductName() + ", Quantity: " + p.getQuantity());
+            }
+            itemListView.getItems().clear();
+            productQuantityMap.clear(); // Clear the map after reshelving
+        });
+    }
 
 
 
@@ -391,18 +445,37 @@ public class CashierInterfaceController {
             }
         });
     }
-
+/*
     public void handleCashPayment() {
+        // Launch the Make Payment UI and wait until it's closed
+
+        // This code will now run only after the payment window is closed
         LocalDate currentDate = LocalDate.now();
-        analytics.storeSoldItems(ProductTable,currentDate);
-        System.out.println("anal");
+        analytics.storeSoldItems(ProductTable, currentDate);
         ProductTable.getItems().clear();
         itemListView.getItems().clear();
         statusCheck("Payment accepted");
         updateTotal(0.0);
     }
+*/
+public void handleCashPayment() {
+    try {
+        // Launch the Make Payment UI and wait until it's closed
+        launchMakePaymentUI();
 
-
+        // This code will now run only after the payment window is closed
+        LocalDate currentDate = LocalDate.now();
+        analytics.storeSoldItems(ProductTable, currentDate);
+        ProductTable.getItems().clear();
+        itemListView.getItems().clear();
+        statusCheck("Payment accepted");
+        updateTotal(0.0);
+    } catch (Exception e) {
+        // Handle any exceptions that may occur when launching the payment UI
+        e.printStackTrace();
+        statusCheck("An error occurred while processing the payment.");
+    }
+}
 
 
     public void handleCreditCardPayment(double sum) throws IOException, InterruptedException {
@@ -432,7 +505,8 @@ public class CashierInterfaceController {
     }
 
     public void handleApplyBonusCard() throws IOException, InterruptedException {
-        bonus.requestBonusInfo("1");
+        bonus.bonusPrice("1",totalsum);
+        //bonus.requestBonusInfo("1");
         // Implement bonus card logic here
     }
 

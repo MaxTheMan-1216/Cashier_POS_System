@@ -43,6 +43,7 @@ public class CashierInterface extends Application {
         customerStage.show();
         //launchPPayment(totalSumSubject);
     }
+
 /*
     public void launchPPayment(TotalSumSubject totalSumSubject) throws Exception {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("PartialPayment.fxml"));
