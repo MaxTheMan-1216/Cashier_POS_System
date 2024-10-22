@@ -129,6 +129,13 @@ public class CashierInterfaceController {
     private void launchMakePaymentUI() throws IOException {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("MakePayment.fxml"));
         Parent root = loader.load();
+
+        // Get the controller instance from the FXMLLoader
+        MakePaymentController paymentController = loader.getController();
+
+        // Set the CashierInterfaceController as the controller reference
+        paymentController.setController(this); // Ensure this references the correct instance
+
         Stage paymentStage = new Stage();
         paymentStage.setTitle("Make Payment");
         paymentStage.setScene(new Scene(root));
@@ -139,6 +146,7 @@ public class CashierInterfaceController {
 
         paymentStage.showAndWait(); // Wait for the payment window to close
     }
+
 
     @FXML
     private void openSalesManagementWindow() {
@@ -505,6 +513,8 @@ public void handleCashPayment() {
     }
 
     public void handleApplyBonusCard() throws IOException, InterruptedException {
+        LocalDate currentDate = LocalDate.now();
+        //bonus.storeBonusData("1",ProductTable,currentDate);
         bonus.bonusPrice("1",totalsum);
         //bonus.requestBonusInfo("1");
         // Implement bonus card logic here

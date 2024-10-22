@@ -1,5 +1,7 @@
 package Bonus;
 
+import Server.Product;
+
 import java.io.*;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -12,6 +14,7 @@ import java.util.*;
 public class ReadBonus {
 
     private static final String BONUS_FILE = "C:/Users/weste/project-pvp24-grupp__1-4/customer_bonus.txt"; // File to store bonus data
+    private static final String PRODUCT_FILE = "C:/Users/weste/project-pvp24-grupp__1-4/bonus_product_data.txt"; // File to store bonus product data
 
     // Method to request customer bonus info from the API
     public String requestBonusInfo(String number) throws IOException, InterruptedException {
@@ -33,9 +36,6 @@ public class ReadBonus {
         Files.write(Paths.get(BONUS_FILE), (record + System.lineSeparator()).getBytes(), StandardOpenOption.APPEND, StandardOpenOption.CREATE);
         System.out.println("Stored price for bonus card: " + bonusCardNumber);
     }
-
-    // Method to retrieve the bonus amount using the customer bonus number
-
 
     // Method to retrieve the bonus amount using the customer bonus number
     public Double getBonusAmount(String bonusCardNumber) throws IOException {
@@ -75,14 +75,31 @@ public class ReadBonus {
     }
 
     // Method to return the date when the bonus was last updated
-    public LocalDate getBonusUpdateDate(String bonusCardNumber) throws IOException {
-        List<String> lines = Files.readAllLines(Paths.get(BONUS_FILE));
-        for (String line : lines) {
-            String[] parts = line.split(",");
-            if (parts[0].equals(bonusCardNumber)) {
-                return LocalDate.parse(parts[2]); // Return the date from the record
-            }
+    public void storeBonusData(String bonusCardNumber, List<Product> products, LocalDate date) throws IOException {
+        StringBuilder recordBuilder = new StringBuilder();
+        recordBuilder.append(bonusCardNumber).append(",");
+
+        for (Product product : products) {
+            recordBuilder.append(product.getProductName()) // Assuming Product has a method getProductName()
+                    .append(":").append(product.getPrice()) // Assuming Product has a method getPrice()
+                    .append(","); // Separate products with commas
         }
-        return null; // Bonus card number not found or no date available
+
+        // Remove the last comma
+        if (recordBuilder.length() > 0) {
+            recordBuilder.setLength(recordBuilder.length() - 1);
+        }
+
+        recordBuilder.append(",").append(date); // Append the date
+
+        // Write the record to the product file
+        Files.write(Paths.get(PRODUCT_FILE), (recordBuilder.toString() + System.lineSeparator()).getBytes(),
+                StandardOpenOption.APPEND, StandardOpenOption.CREATE);
+        System.out.println("Stored bonus data for card: " + bonusCardNumber);
+    }
+
+    // Method to retrieve stored data (as an example)
+    public List<String> retrieveBonusData() throws IOException {
+        return Files.readAllLines(Paths.get(PRODUCT_FILE));
     }
 }
