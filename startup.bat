@@ -1,5 +1,5 @@
 @echo off
-start java -jar "C:\Users\weste\project-pvp24-grupp__1-4\CashBox.jar"
-start java -jar "C:\Users\weste\project-pvp24-grupp__1-4\CardReader.jar"
-start java -jar "C:\Users\weste\project-pvp24-grupp__1-4\ProductCatalog.jar"
-start java -jar "C:\Users\weste\project-pvp24-grupp__1-4\CustomerRegister.jar"
+start java -jar "C:\Users\Max\IdeaProjects\KassaSystem\CashBox.jar"
+start java -jar "C:\Users\Max\IdeaProjects\KassaSystem\CardReader.jar"
+start java -jar "C:\Users\Max\IdeaProjects\KassaSystem\ProductCatalog.jar"
+start java -jar "C:\Users\Max\IdeaProjects\KassaSystem\CustomerRegister.jar"
