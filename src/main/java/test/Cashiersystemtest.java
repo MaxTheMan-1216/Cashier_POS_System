@@ -35,7 +35,7 @@ public class Cashiersystemtest {
 
     @Test
     void testShelfCart() throws IOException, InterruptedException {
-        Product product = new Product("12345"); // Assuming ProductManager is set up to return a test price and VAT
+        Product product = new Product("12345");
         product.setQuantity(2);
         ObservableList<Product> productItems = FXCollections.observableArrayList(product);
         productTable.setItems(productItems);
