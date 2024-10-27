@@ -74,12 +74,15 @@ public class MarketingAnalysisController {
 
     // Configures data mapping for each table column
     private void setupTableColumns() {
-        quantitySoldColumn.setCellValueFactory(new PropertyValueFactory<>("quantitySold"));
-        popularityMostColumn.setCellValueFactory(new PropertyValueFactory<>("popularityMost"));
-        popularityLeastColumn.setCellValueFactory(new PropertyValueFactory<>("popularityLeast"));
-        purchasedProductNameColumn.setCellValueFactory(new PropertyValueFactory<>("productName"));
-        purchasedDateColumn.setCellValueFactory(new PropertyValueFactory<>("purchaseDate"));
-
+        try {
+            quantitySoldColumn.setCellValueFactory(new PropertyValueFactory<>("quantitySold"));
+            popularityMostColumn.setCellValueFactory(new PropertyValueFactory<>("popularityMost"));
+            popularityLeastColumn.setCellValueFactory(new PropertyValueFactory<>("popularityLeast"));
+            purchasedProductNameColumn.setCellValueFactory(new PropertyValueFactory<>("productName"));
+            purchasedDateColumn.setCellValueFactory(new PropertyValueFactory<>("purchaseDate"));
+        } catch (Exception e) {
+            showError("Failed to setup columns", e);
+        }
     }
 
     // Sets up event handlers for toggling visibility of filters
@@ -108,20 +111,18 @@ public class MarketingAnalysisController {
     // Displays popular products based on selected filters and date range
     @FXML
     private void displayPopularProducts() {
-        LocalDate startDate = startDatePicker.getValue();
-        LocalDate endDate = endDatePicker.getValue();
+        try {
+            if (!validateDateRange()) {
+                return;
+            }
 
-        if (startDate != null && endDate != null) {
+            LocalDate startDate = startDatePicker.getValue();
+            LocalDate endDate = endDatePicker.getValue();
             Map<String, PopularityData> popularityData;
 
             if (bonusCustomerRadioButton.isSelected()) {
-                Integer age = null;
-                try {
-                    if (!ageFilterField.getText().isEmpty()) {
-                        age = Integer.parseInt(ageFilterField.getText());
-                    }
-                } catch (NumberFormatException e) {
-                    showAlert("Invalid age entered");
+                Integer age = parseAge();
+                if (age == null) {
                     return;
                 }
                 String sex = sexFilterComboBox.getValue();
@@ -129,44 +130,128 @@ public class MarketingAnalysisController {
             } else {
                 popularityData = analytics.getPopularProducts(startDate, endDate);
             }
+            if (popularityData.isEmpty()) {
+                showInfo("No data found for the selected criteria");
+                return;
+            }
             updatePopularProductsTable(popularityData);
+        } catch (Exception e) {
+            showError("Error displaying popular products", e);
         }
     }
 
     // Method for viewing a bonus customers purchase history based on ID
     @FXML
     private void viewCustomerPurchases() {
-        String customerId = bonusCustomerIdField.getText();
-        if (!customerId.isEmpty()) {
-            try {
-                List<CustomerPurchase> purchases = analytics.getCustomerPurchaseHistory(customerId);
-                bonusCustomerPurchaseTable.setItems(FXCollections.observableArrayList(purchases));
-            } catch (IOException e) {
-                showAlert("Error retrieving customer purchases");
+        try {
+            String customerId = bonusCustomerIdField.getText().trim();
+            if (!validateCustomerId(customerId)) {
+                return;
             }
+            List<CustomerPurchase> purchases = analytics.getCustomerPurchaseHistory(customerId);
+
+            if (purchases.isEmpty()) {
+                showInfo("No purchase history found for customer ID: " + customerId);
+                return;
+            }
+
+            bonusCustomerPurchaseTable.setItems(FXCollections.observableList(purchases));
+        } catch (IOException e) {
+            showError("Error retrieving customer purchases", e);
+        } catch (Exception e) {
+            showError("Unexpected error retrieving customer purchases", e);
         }
     }
 
     // Updates the popular products table with popularity data
     private void updatePopularProductsTable(Map<String, PopularityData> popularityData) {
-        ObservableList<ProductPopularity> productPopularityList = FXCollections.observableArrayList();
+        try {
+            ObservableList<ProductPopularity> productPopularityList = FXCollections.observableArrayList();
 
-        popularityData.forEach((product, data) ->
-            productPopularityList.add(new ProductPopularity(
-                    data.getQuantitySold(),
-                    data.getPopularityRank() == 1 ? product : "",
-                    data.getPopularityRank() == data.getTotalProducts() ? product : ""
-            ))
-        );
+            popularityData.forEach((product, data) ->
+                    productPopularityList.add(new ProductPopularity(
+                            data.getQuantitySold(),
+                            data.getPopularityRank() == 1 ? product : "",
+                            data.getPopularityRank() == data.getTotalProducts() ? product : ""
+                    ))
+            );
 
-        popularProductsTable.setItems(productPopularityList);
+            popularProductsTable.setItems(productPopularityList);
+        } catch (Exception e) {
+            showError("Error updating popular products table", e);
+        }
+    }
+
+    private boolean validateDateRange() {
+        LocalDate startDate = startDatePicker.getValue();
+        LocalDate endDate = endDatePicker.getValue();
+
+        if (startDate == null || endDate == null) {
+            showWarning("Please select both start and end dates");
+            return false;
+        }
+        if (endDate.isBefore(startDate)) {
+            showWarning("End date must be after start date");
+            return false;
+        }
+        if (startDate.isAfter(LocalDate.now()) || endDate.isAfter(LocalDate.now())) {
+            showWarning("Dates cannot be in the future");
+            return false;
+        }
+        return true;
+    }
+
+    private Integer parseAge() {
+        if (ageFilterField.getText().isEmpty()) {
+            return null;
+        }
+        try {
+            int age = Integer.parseInt(ageFilterField.getText().trim());
+            if (age < 0 || age > 120) {
+                showWarning("Please enter a valid age between 0 and 120");
+                return null;
+            }
+            return age;
+        } catch (NumberFormatException e) {
+            showWarning("Please enter a valid number for age");
+            return null;
+        }
+    }
+
+    private boolean validateCustomerId(String customerId) {
+        if (customerId.isEmpty()) {
+            showWarning("Please enter a customer ID");
+            return false;
+        }
+
+        if (!customerId.matches("^[A-Za-z0-9-]+$")) {
+            showWarning("Invalid customer ID format");
+            return false;
+        }
+        return true;
     }
 
     // Displays an alert with the given message
-    private void showAlert(String message) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+    private void showError(String message, Exception e) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Error");
+        alert.setHeaderText(message);
+        alert.setContentText(e.getMessage());
+        alert.showAndWait();
+    }
+
+    private void showWarning(String message) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Warning");
         alert.setContentText(message);
         alert.showAndWait();
     }
+
+    private void showInfo(String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Information");
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
 }
