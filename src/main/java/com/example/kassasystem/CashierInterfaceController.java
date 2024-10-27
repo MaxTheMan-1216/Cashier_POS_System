@@ -60,15 +60,17 @@ public class CashierInterfaceController {
     @FXML private TextField itemInputField;
     @FXML private MenuButton paymentMenuButton;
     @FXML private MenuButton managementMenuButton;
-    @FXML private ListView<Product> itemListView;
+    @FXML
+    public ListView<Product> itemListView;
     @FXML private TextField BarcodeTextField;
-    @FXML private TableView<Product> ProductTable;
+    @FXML
+    public TableView<Product> ProductTable;
     @FXML private TableColumn<Product, String> ProductTextField;
     @FXML private TableColumn<Product, Integer> ProductQuantity;
     @FXML private TableColumn<Product, String> ProductPrice;
     @FXML private CheckBox print;
     @FXML private TextField SearchByK;
-    private Map<Product, Integer> productQuantityMap = new HashMap<>();
+    public Map<Product, Integer> productQuantityMap = new HashMap<>();
 
 
     @FXML
@@ -133,14 +135,12 @@ public class CashierInterfaceController {
         // Get the controller instance from the FXMLLoader
         MakePaymentController paymentController = loader.getController();
 
-        // Set the CashierInterfaceController as the controller reference
-        paymentController.setController(this); // Ensure this references the correct instance
+        paymentController.setController(this);
 
         Stage paymentStage = new Stage();
         paymentStage.setTitle("Make Payment");
         paymentStage.setScene(new Scene(root));
 
-        // Set the stage to be modal (optional, to block interaction with the main window)
         paymentStage.initOwner(primaryStage);
         paymentStage.initModality(Modality.WINDOW_MODAL); // Makes the payment window modal
 
@@ -267,10 +267,11 @@ public class CashierInterfaceController {
         managementMenuButton.getItems().addAll(managementMenuItem, marketingAnalysisMenuItem);
     }
 
+
     private void setupOpenCashRegisterButton() {
         openCashRegisterButton.setOnAction(event -> {
             try {
-                in.OpenCashBox();
+                in.OpenCashBox(); //Opens the cashbox
                 print.setSelected(false);
                 updateTotal(0.0);
                 System.out.println("payment accepted");
@@ -303,7 +304,7 @@ public class CashierInterfaceController {
         });
     }
 
-    private void SearchItem() {
+    private void SearchItem() { //methdo for searching an item from the product catalog
         try {
             String text = SearchByK.getText();
             if (!text.isEmpty()) {
@@ -320,29 +321,8 @@ public class CashierInterfaceController {
             e.printStackTrace();
         }
     }
-/*
-    public void ShelfCart() {
-        shelfButton.setOnAction(event -> {
-            for (Product p : ProductTable.getItems()) {
-                if (p.getQuantity() > 0) {
-                    itemListView.getItems().add(p);
-                    System.out.println("Shelving: " + p.getProductName() + ", Quantity: " + p.getQuantity());
-                }
-            }
-        });
-    }
 
-    public void ReShelfCart() {
-        ReShelfButton.setOnAction(event -> {
-            for (Product p : itemListView.getItems()) {
-                AddBack(p);
-                System.out.println("Reshelved: " + p.getProductName() + ", Quantity: " + p.getQuantity());
-            }
-            itemListView.getItems().clear();
-        });
-    }
-*/
-
+//Shelf and reshelf a sale
     public void ShelfCart() {
         shelfButton.setOnAction(event -> {
             for (Product p : ProductTable.getItems()) {
@@ -388,7 +368,7 @@ public class CashierInterfaceController {
         });
     }
 
-    public void AddItems(String barcode) throws IOException, InterruptedException {
+    public void AddItems(String barcode) throws IOException, InterruptedException { // common method for adding an item onto the "shopping cart"
         Product newProduct = new Product(barcode);
         boolean productExists = false;
 
@@ -434,7 +414,7 @@ public class CashierInterfaceController {
         updateTotal(totalsum);
     }
 
-    private void handleRemoveItem() {
+    public void handleRemoveItem() { // method for removeing an item from the "shopping list"
         removeItemButton.setOnAction(event -> {
             Product selectedProduct = ProductTable.getSelectionModel().getSelectedItem();
             if (selectedProduct != null) {
@@ -453,19 +433,7 @@ public class CashierInterfaceController {
             }
         });
     }
-/*
-    public void handleCashPayment() {
-        // Launch the Make Payment UI and wait until it's closed
 
-        // This code will now run only after the payment window is closed
-        LocalDate currentDate = LocalDate.now();
-        analytics.storeSoldItems(ProductTable, currentDate);
-        ProductTable.getItems().clear();
-        itemListView.getItems().clear();
-        statusCheck("Payment accepted");
-        updateTotal(0.0);
-    }
-*/
 public void handleCashPayment() {
     try {
         // Launch the Make Payment UI and wait until it's closed
@@ -534,12 +502,12 @@ public void handleCashPayment() {
         totalSumSubject.updateTable(table);
     }
 
-    public void handleApplyDiscount() {
+    public void handleApplyDiscount() { // method for applying discount
         applyDiscountButton.setOnAction(event -> {
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("DiscountManagement.fxml"));
                 Parent root = loader.load();
-                DiscountController discountController = loader.getController(); // Get the controller
+                DiscountController discountController = loader.getController();
                 Stage discountStage = new Stage();
                 discountStage.setTitle("Discount Management");
                 discountStage.setScene(new Scene(root));
@@ -567,7 +535,7 @@ public void handleCashPayment() {
     }
 
 
-    public void recalculateTotalSum() { // Fritt fram o flytta på de här
+    public void recalculateTotalSum() { // method to calculate the total sum again
         totalsum = (double) 0;
         for (Product product : ProductTable.getItems()) {
             totalsum += Double.parseDouble(product.getPrice()) * product.getQuantity();
@@ -577,4 +545,7 @@ public void handleCashPayment() {
     public void handleCreditPayment(ActionEvent actionEvent) {
     }
 
+    public void setTotalsum(double v) {
+        totalsum = v;
+    }
 }

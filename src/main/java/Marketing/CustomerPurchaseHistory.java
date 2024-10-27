@@ -14,7 +14,6 @@ public class CustomerPurchaseHistory {
     private ReadBonus readBonus;
     private SaleAnalytics saleAnalytics; // Use SaleAnalytics to get sales data
 
-    // Constructor
     public CustomerPurchaseHistory(ReadBonus readBonus, SaleAnalytics saleAnalytics) {
         this.readBonus = readBonus;
         this.saleAnalytics = saleAnalytics;
@@ -40,7 +39,6 @@ public class CustomerPurchaseHistory {
         return customerData.substring(startIndex, endIndex);
     }
 
-    // Placeholder for getting product by customer
     /*private Product getProductByCustomer(String customerNo) throws IOException, InterruptedException {
         // Implement a method to fetch product(s) based on the customer number
         return new Product();  // Replace with actual logic
