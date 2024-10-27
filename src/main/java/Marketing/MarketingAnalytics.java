@@ -1,45 +1,107 @@
 package Marketing;
 
 
-import Sale.SaleAnalytics;
-import Server.Product;
+import Bonus.ReadBonus;
+import java.io.IOException;
 import java.time.LocalDate;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class MarketingAnalytics {
-    private SaleAnalytics saleAnalytics;
+    private final ReadBonus bonusReader = new ReadBonus();
 
-    public MarketingAnalytics() {
-        this.saleAnalytics = new SaleAnalytics();
+    public Map<String, PopularityData> getPopularProducts(LocalDate startDate, LocalDate endDate) {
+        Map<String, Integer> salesData = getSalesDataInRange(startDate, endDate);
+        return calculatePopularityData(salesData);
     }
 
-    // Method to get popular products for a specific time period
-    public Map<String, Integer> getPopularProducts(LocalDate startDate, LocalDate endDate) {
-        Map<String, Integer> productSales = new HashMap<>();
+    private Map<String, Integer> getSalesDataInRange(LocalDate startDate, LocalDate endDate) {
+        return new HashMap<>();
+    }
 
-        // Loop through each date in the range
-        for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
-            Map<String, Integer> dailySales = saleAnalytics.getSoldItemsByDate(date);
-            for (Map.Entry<String, Integer> entry : dailySales.entrySet()) {
-                productSales.put(entry.getKey(), productSales.getOrDefault(entry.getKey(), 0) + entry.getValue());
+    public Map<String, PopularityData> getPopularProductsForBonusCustomers(
+            LocalDate startDate, LocalDate endDate, Integer age, String sex) {
+        try {
+            List<String> bonusData = bonusReader.retrieveBonusData();
+            Map<String, Integer> filteredSales = new HashMap<>();
+
+            for (String record : bonusData) {
+                String[] parts = record.split(",");
+                if (parts.length < 2) continue;
+
+                String customerId = parts[0];
+                String customerInfo = bonusReader.requestBonusInfo(customerId);
+
+                if (matchesFilters(customerInfo, age, sex)) {
+                    LocalDate purchaseDate = LocalDate.parse(parts[parts.length - 1]);
+                    if (!purchaseDate.isBefore(startDate) && !purchaseDate.isAfter(endDate)) {
+                        updateSalesCount(filteredSales, parts);
+                    }
+                }
+            }
+
+            return calculatePopularityData(filteredSales);
+        } catch (IOException | InterruptedException e) {
+            e.printStackTrace();
+            return new HashMap<>();
+        }
+    }
+
+    public List<CustomerPurchase> getCustomerPurchaseHistory(String customerId) throws IOException {
+        List<String> bonusData = bonusReader.retrieveBonusData();
+        List<CustomerPurchase> purchases = new ArrayList<>();
+
+        for (String record : bonusData) {
+            String[] parts = record.split(",");
+            if (parts.length < 3) continue;
+
+            if (parts[0].equals(customerId)) {
+                LocalDate purchaseDate = LocalDate.parse(parts[parts.length - 1]);
+                String[] products = parts[1].split(",");
+                for (String product : products) {
+                    if (!product.trim().isEmpty()) {
+                        purchases.add(new CustomerPurchase(product.trim(), purchaseDate));
+                    }
+                }
             }
         }
-
-        return productSales;
+        return purchases;
     }
 
-    // Method to get the most popular product
-    public Map<String, Integer> getMostPopularProduct(LocalDate startDate, LocalDate endDate) {
-        Map<String, Integer> MostpopularProducts = getPopularProducts(startDate, endDate);
-        return MostpopularProducts;
+    private Map<String, PopularityData> calculatePopularityData(Map<String, Integer> salesData) {
+        List<Map.Entry<String, Integer>> sortedEntries = salesData.entrySet()
+                .stream()
+                .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+                .collect(Collectors.toList());
+        Map<String, PopularityData> popularityData = new HashMap<>();
+        int totalProducts = sortedEntries.size();
 
+        for (int i = 0; i < totalProducts; i++) {
+            Map.Entry<String, Integer> entry = sortedEntries.get(i);
+            popularityData.put(entry.getKey(), new PopularityData(
+                    entry.getValue(),
+                    i + 1,
+                    totalProducts
+            ));
+        }
+
+        return popularityData;
     }
 
-    // Method to get the least popular product
-    public Map<String, Integer> getLeastPopularProduct(LocalDate startDate, LocalDate endDate) {
-        Map<String, Integer> LeastpopularProducts = getPopularProducts(startDate, endDate);
-        return LeastpopularProducts;
-
+    private boolean matchesFilters(String customerInfo, Integer age, String sex) {
+        return (age == null || customerInfo.contains("\"age\":" + age)) &&
+                (sex == null || customerInfo.contains("\"sex\":\"" + sex + "\""));
     }
+
+    private void updateSalesCount(Map<String, Integer> filteredSales, String[] parts) {
+        if (parts.length < 2) return;
+        String[] products = parts[1].split(",");
+        for (String product : products) {
+            String cleanProduct = product.trim();
+            if (!cleanProduct.isEmpty()) {
+                filteredSales.merge(cleanProduct, 1, Integer::sum);
+            }
+        }
+    }
+
 }

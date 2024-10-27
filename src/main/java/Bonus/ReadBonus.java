@@ -102,4 +102,5 @@ public class ReadBonus {
     public List<String> retrieveBonusData() throws IOException {
         return Files.readAllLines(Paths.get(PRODUCT_FILE));
     }
+
 }

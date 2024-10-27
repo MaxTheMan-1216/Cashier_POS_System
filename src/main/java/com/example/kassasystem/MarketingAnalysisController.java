@@ -1,25 +1,25 @@
 package com.example.kassasystem;
 
+import Bonus.ReadBonus;
+import Marketing.CustomerPurchase;
 import Marketing.MarketingAnalytics;
+import Marketing.PopularityData;
 import Sale.ProductPopularity;
-import Sale.SaleAnalytics;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.DatePicker;
-import javafx.scene.control.RadioButton;
-import javafx.scene.control.ToggleGroup;
-import javafx.scene.control.Button;
+import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.VBox;
 
+import java.io.IOException;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 public class MarketingAnalysisController {
-    private MarketingAnalytics analytics = new MarketingAnalytics();
-    private SaleAnalytics sale = new SaleAnalytics();
+    private final MarketingAnalytics analytics = new MarketingAnalytics();
+    private final ReadBonus readBonus = new ReadBonus();
 
     @FXML
     private DatePicker startDatePicker;
@@ -30,6 +30,12 @@ public class MarketingAnalysisController {
     @FXML
     private RadioButton bonusCustomerRadioButton;
     @FXML
+    private TextField ageFilterField;
+    @FXML
+    private ComboBox<String> sexFilterComboBox;
+    @FXML
+    private VBox bonusCustomerFilters;
+    @FXML
     private TableView<ProductPopularity> popularProductsTable;
     @FXML
     private TableColumn<ProductPopularity, Integer> quantitySoldColumn;
@@ -38,59 +44,109 @@ public class MarketingAnalysisController {
     @FXML
     private TableColumn<ProductPopularity, String> popularityLeastColumn;
     @FXML
-    private Button viewPopularProductsButton;
+    private TextField bonusCustomerIdField;
+    @FXML
+    private TableView<CustomerPurchase> bonusCustomerPurchaseTable;
+    @FXML
+    private TableColumn<CustomerPurchase, String> purchasedProductNameColumn;
+    @FXML
+    private TableColumn<CustomerPurchase, LocalDate> purchasedDateColumn;
 
     @FXML
     public void initialize() {
-        // Set up table column bindings
+        setupTableColumns();
+        setupEventHandlers();
+        setupCustomerTypeToggle();
+    }
+
+    private void setupTableColumns() {
         quantitySoldColumn.setCellValueFactory(new PropertyValueFactory<>("quantitySold"));
         popularityMostColumn.setCellValueFactory(new PropertyValueFactory<>("popularityMost"));
         popularityLeastColumn.setCellValueFactory(new PropertyValueFactory<>("popularityLeast"));
+        purchasedProductNameColumn.setCellValueFactory(new PropertyValueFactory<>("productName"));
+        purchasedDateColumn.setCellValueFactory(new PropertyValueFactory<>("purchaseDate"));
 
-        // Set the action for the button
-        viewPopularProductsButton.setOnAction(event -> displayPopularProducts());
     }
 
+    private void setupEventHandlers() {
+        bonusCustomerRadioButton.setOnAction(event -> {
+            boolean isSelected = bonusCustomerRadioButton.isSelected();
+            bonusCustomerFilters.setVisible(isSelected);
+            bonusCustomerFilters.setManaged(isSelected);
+        });
+
+        regularCustomerRadioButton.setOnAction(event -> {
+            boolean isSelected = regularCustomerRadioButton.isSelected();
+            bonusCustomerFilters.setVisible(!isSelected);
+            bonusCustomerFilters.setManaged(!isSelected);
+        });
+    }
+
+    private void setupCustomerTypeToggle() {
+        ToggleGroup group = new ToggleGroup();
+        regularCustomerRadioButton.setToggleGroup(group);
+        bonusCustomerRadioButton.setToggleGroup(group);
+        regularCustomerRadioButton.setSelected(true);
+    }
+
+    @FXML
     private void displayPopularProducts() {
         LocalDate startDate = startDatePicker.getValue();
         LocalDate endDate = endDatePicker.getValue();
 
         if (startDate != null && endDate != null) {
-            //Map<String, Integer> mostPopularProducts = analytics.getMostPopularProduct(startDate, endDate);
-            //Map<String, Integer> leastPopularProducts = analytics.getLeastPopularProduct(startDate, endDate);
-            String leastPopularProducts= sale.getLeastSoldItem(startDate,endDate);
-            String mostPopularProducts= sale.getMostSoldItem(startDate,endDate);
-            //updatePopularProductsTable(mostPopularProducts, leastPopularProducts);
+            Map<String, PopularityData> popularityData;
+
+            if (bonusCustomerRadioButton.isSelected()) {
+                Integer age = null;
+                try {
+                    if (!ageFilterField.getText().isEmpty()) {
+                        age = Integer.parseInt(ageFilterField.getText());
+                    }
+                } catch (NumberFormatException e) {
+                    showAlert("Invalid age entered");
+                    return;
+                }
+                String sex = sexFilterComboBox.getValue();
+                popularityData = analytics.getPopularProductsForBonusCustomers(startDate, endDate, age, sex);
+            } else {
+                popularityData = analytics.getPopularProducts(startDate, endDate);
+            }
+            updatePopularProductsTable(popularityData);
         }
     }
 
-    private void updatePopularProductsTable(Map<String, Integer> mostPopular, Map<String, Integer> leastPopular) {
-        ObservableList<ProductPopularity> productPopularityList = FXCollections.observableArrayList();
-
-        for (Map.Entry<String, Integer> entry : mostPopular.entrySet()) {
-            String productName = entry.getKey();
-            Integer quantitySold = entry.getValue();
-            Integer leastQuantity = leastPopular.getOrDefault(productName, 0);
-            productPopularityList.add(new ProductPopularity(quantitySold, productName, leastQuantity));
+    @FXML
+    private void viewCustomerPurchases() {
+        String customerId = bonusCustomerIdField.getText();
+        if (!customerId.isEmpty()) {
+            try {
+                List<CustomerPurchase> purchases = analytics.getCustomerPurchaseHistory(customerId);
+                bonusCustomerPurchaseTable.setItems(FXCollections.observableArrayList(purchases));
+            } catch (IOException e) {
+                showAlert("Error retrieving customer purchases");
+            }
         }
-
-        popularProductsTable.setItems(productPopularityList);
-        popularProductsTable.refresh();
     }
 
-    /*private void updatePopularProductsTable(String mostPopular, String leastPopular) {
+    private void updatePopularProductsTable(Map<String, PopularityData> popularityData) {
         ObservableList<ProductPopularity> productPopularityList = FXCollections.observableArrayList();
 
-        // Assuming you have some way to get the quantity sold for the most and least popular products
-        Integer mostPopularQuantity = getQuantitySoldForProduct(mostPopular);
-        Integer leastPopularQuantity = getQuantitySoldForProduct(leastPopular);
-
-        // Add the products to the list
-        productPopularityList.add(new ProductPopularity(mostPopular, mostPopularQuantity, leastPopular, leastPopularQuantity));
+        popularityData.forEach((product, data) ->
+            productPopularityList.add(new ProductPopularity(
+                    data.getQuantitySold(),
+                    data.getPopularityRank() == 1 ? product : "",
+                    data.getPopularityRank() == data.getTotalProducts() ? product : ""
+            ))
+        );
 
         popularProductsTable.setItems(productPopularityList);
-        popularProductsTable.refresh();
     }
 
-    */
+    private void showAlert(String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Error");
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
 }
