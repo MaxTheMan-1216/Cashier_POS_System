@@ -79,7 +79,7 @@
                         </HBox>
                      </children>
                   </VBox>
-                  <Button fx:id="viewPopularProductsButton" mnemonicParsing="false" text="View Popular Products">
+                  <Button fx:id="viewPopularProductsButton" mnemonicParsing="false" onAction="#displayPopularProducts" text="View Popular Products">
                      <font>
                         <Font size="13.0" />
                      </font></Button>
@@ -108,7 +108,7 @@
                      </font>
                   </Label>
                   <TextField fx:id="bonusCustomerIdField" promptText="Bonus Customer ID" />
-                  <Button fx:id="viewCustomerPurchaseButton" mnemonicParsing="false" text="View Purchased Products">
+                  <Button fx:id="viewCustomerPurchaseButton" mnemonicParsing="false" onAction="#viewCustomerPurchases" text="View Purchased Products">
                      <font>
                         <Font size="13.0" />
                      </font>

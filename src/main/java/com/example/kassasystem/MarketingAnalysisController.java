@@ -17,10 +17,14 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Controller for displaying popular products and customer purchase history for the Marketing Analysis UI.
+ */
 public class MarketingAnalysisController {
     private final MarketingAnalytics analytics = new MarketingAnalytics();
     private final ReadBonus readBonus = new ReadBonus();
 
+    // UI elements for user input and data display
     @FXML
     private DatePicker startDatePicker;
     @FXML
@@ -51,14 +55,24 @@ public class MarketingAnalysisController {
     private TableColumn<CustomerPurchase, String> purchasedProductNameColumn;
     @FXML
     private TableColumn<CustomerPurchase, LocalDate> purchasedDateColumn;
+    @FXML
+    private Button viewPopularProductsButton;
+    @FXML
+    private Button viewCustomerPurchaseButton;
 
+    // Initializes the controller by setting up tables, buttons and handlers
     @FXML
     public void initialize() {
         setupTableColumns();
         setupEventHandlers();
         setupCustomerTypeToggle();
+
+        viewPopularProductsButton.setOnAction(event -> displayPopularProducts());
+        viewCustomerPurchaseButton.setOnAction(event -> viewCustomerPurchases());
+
     }
 
+    // Configures data mapping for each table column
     private void setupTableColumns() {
         quantitySoldColumn.setCellValueFactory(new PropertyValueFactory<>("quantitySold"));
         popularityMostColumn.setCellValueFactory(new PropertyValueFactory<>("popularityMost"));
@@ -68,6 +82,7 @@ public class MarketingAnalysisController {
 
     }
 
+    // Sets up event handlers for toggling visibility of filters
     private void setupEventHandlers() {
         bonusCustomerRadioButton.setOnAction(event -> {
             boolean isSelected = bonusCustomerRadioButton.isSelected();
@@ -82,6 +97,7 @@ public class MarketingAnalysisController {
         });
     }
 
+    // Initializes customer type toggle group
     private void setupCustomerTypeToggle() {
         ToggleGroup group = new ToggleGroup();
         regularCustomerRadioButton.setToggleGroup(group);
@@ -89,6 +105,7 @@ public class MarketingAnalysisController {
         regularCustomerRadioButton.setSelected(true);
     }
 
+    // Displays popular products based on selected filters and date range
     @FXML
     private void displayPopularProducts() {
         LocalDate startDate = startDatePicker.getValue();
@@ -116,6 +133,7 @@ public class MarketingAnalysisController {
         }
     }
 
+    // Method for viewing a bonus customers purchase history based on ID
     @FXML
     private void viewCustomerPurchases() {
         String customerId = bonusCustomerIdField.getText();
@@ -129,6 +147,7 @@ public class MarketingAnalysisController {
         }
     }
 
+    // Updates the popular products table with popularity data
     private void updatePopularProductsTable(Map<String, PopularityData> popularityData) {
         ObservableList<ProductPopularity> productPopularityList = FXCollections.observableArrayList();
 
@@ -143,6 +162,7 @@ public class MarketingAnalysisController {
         popularProductsTable.setItems(productPopularityList);
     }
 
+    // Displays an alert with the given message
     private void showAlert(String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Error");

@@ -2,6 +2,9 @@ package Marketing;
 
 import java.time.LocalDate;
 
+/**
+ * Represents a customer's product purchase, storing the product name and date of purchase
+ */
 public class CustomerPurchase {
     private final String productName;
     private final LocalDate purchaseDate;

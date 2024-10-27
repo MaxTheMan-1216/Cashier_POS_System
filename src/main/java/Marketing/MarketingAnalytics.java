@@ -7,18 +7,24 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * Provides marketing analytics, including retrieving product popularity and customer purchase history
+ */
 public class MarketingAnalytics {
     private final ReadBonus bonusReader = new ReadBonus();
 
+    // Retrieves popular products for all customers within the specified date range
     public Map<String, PopularityData> getPopularProducts(LocalDate startDate, LocalDate endDate) {
         Map<String, Integer> salesData = getSalesDataInRange(startDate, endDate);
         return calculatePopularityData(salesData);
     }
 
+    // Mock method to retrieve sales data for a given data range
     private Map<String, Integer> getSalesDataInRange(LocalDate startDate, LocalDate endDate) {
         return new HashMap<>();
     }
 
+    // Retrieves popular products for bonus customers, applying the filters for age and sex if specified
     public Map<String, PopularityData> getPopularProductsForBonusCustomers(
             LocalDate startDate, LocalDate endDate, Integer age, String sex) {
         try {
@@ -47,6 +53,7 @@ public class MarketingAnalytics {
         }
     }
 
+    // Retrieves purchase history for a specified customer by their ID
     public List<CustomerPurchase> getCustomerPurchaseHistory(String customerId) throws IOException {
         List<String> bonusData = bonusReader.retrieveBonusData();
         List<CustomerPurchase> purchases = new ArrayList<>();
@@ -68,6 +75,7 @@ public class MarketingAnalytics {
         return purchases;
     }
 
+    // Calculates popularity data from sales records, sorting them by popularity
     private Map<String, PopularityData> calculatePopularityData(Map<String, Integer> salesData) {
         List<Map.Entry<String, Integer>> sortedEntries = salesData.entrySet()
                 .stream()
@@ -88,11 +96,13 @@ public class MarketingAnalytics {
         return popularityData;
     }
 
+    // Checks the customer's information for matches specified by the filters for age and sex
     private boolean matchesFilters(String customerInfo, Integer age, String sex) {
         return (age == null || customerInfo.contains("\"age\":" + age)) &&
                 (sex == null || customerInfo.contains("\"sex\":\"" + sex + "\""));
     }
 
+    // Updates the sales count for products in a filtered sales map.
     private void updateSalesCount(Map<String, Integer> filteredSales, String[] parts) {
         if (parts.length < 2) return;
         String[] products = parts[1].split(",");

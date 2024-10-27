@@ -95,7 +95,7 @@ public class SaleAnalytics {
                 .orElse("No sales data available");
     }
 
-    private Map<String, Integer> getSoldItemsInRange(LocalDate startDate, LocalDate endDate) {
+    public Map<String, Integer> getSoldItemsInRange(LocalDate startDate, LocalDate endDate) {
         Map<String, Integer> soldItems = new HashMap<>();
         String line;
 

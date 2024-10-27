@@ -1,5 +1,9 @@
 package Marketing;
 
+/**
+ * Represents data related to the popularity of the product, including quantity sold, popularity rank,
+ * and total number of products
+ */
 public class PopularityData {
     private int quantitySold;
     private int popularityRank;

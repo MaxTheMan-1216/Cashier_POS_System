@@ -1,6 +1,9 @@
 package Sale;
 
-import javafx.beans.property.SimpleIntegerProperty;
+/**
+ * Represents a product's popularity for displaying in a table, including quantity sold, and information on
+ * most and least popularity
+ */
 public class ProductPopularity {
     private final int quantitySold;
     private final String popularityMost;
