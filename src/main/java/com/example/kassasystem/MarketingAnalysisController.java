@@ -169,8 +169,6 @@ public class MarketingAnalysisController {
                 return;
             }
             bonusCustomerPurchaseTable.setItems(FXCollections.observableList(purchases));
-        } catch (IOException e) {
-            showError("Error retrieving customer purchases", e);
         } catch (Exception e) {
             showError("Unexpected error retrieving customer purchases", e);
         }

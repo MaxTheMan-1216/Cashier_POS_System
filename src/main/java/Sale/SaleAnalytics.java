@@ -95,6 +95,7 @@ public class SaleAnalytics {
                 .orElse("No sales data available");
     }
 
+    // Retrieves a map of sold items within a specified date range
     public Map<String, Integer> getSoldItemsInRange(LocalDate startDate, LocalDate endDate) {
         Map<String, Integer> soldItems = new HashMap<>();
         String line;
