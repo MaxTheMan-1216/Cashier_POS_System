@@ -26,39 +26,39 @@ public class MarketingAnalysisController {
 
     // UI elements for user input and data display
     @FXML
-    private DatePicker startDatePicker;
+    public DatePicker startDatePicker;
     @FXML
-    private DatePicker endDatePicker;
+    public DatePicker endDatePicker;
     @FXML
-    private RadioButton regularCustomerRadioButton;
+    public RadioButton regularCustomerRadioButton;
     @FXML
-    private RadioButton bonusCustomerRadioButton;
+    public RadioButton bonusCustomerRadioButton;
     @FXML
-    private TextField ageFilterField;
+    public TextField ageFilterField;
     @FXML
-    private ComboBox<String> sexFilterComboBox;
+    public ComboBox<String> sexFilterComboBox;
     @FXML
-    private VBox bonusCustomerFilters;
+    public VBox bonusCustomerFilters;
     @FXML
-    private TableView<ProductPopularity> popularProductsTable;
+    public TableView<ProductPopularity> popularProductsTable;
     @FXML
-    private TableColumn<ProductPopularity, Integer> quantitySoldColumn;
+    public TableColumn<ProductPopularity, Integer> quantitySoldColumn;
     @FXML
-    private TableColumn<ProductPopularity, String> popularityMostColumn;
+    public TableColumn<ProductPopularity, String> popularityMostColumn;
     @FXML
-    private TableColumn<ProductPopularity, String> popularityLeastColumn;
+    public TableColumn<ProductPopularity, String> popularityLeastColumn;
     @FXML
-    private TextField bonusCustomerIdField;
+    public TextField bonusCustomerIdField;
     @FXML
-    private TableView<CustomerPurchase> bonusCustomerPurchaseTable;
+    public TableView<CustomerPurchase> bonusCustomerPurchaseTable;
     @FXML
-    private TableColumn<CustomerPurchase, String> purchasedProductNameColumn;
+    public TableColumn<CustomerPurchase, String> purchasedProductNameColumn;
     @FXML
-    private TableColumn<CustomerPurchase, LocalDate> purchasedDateColumn;
+    public TableColumn<CustomerPurchase, LocalDate> purchasedDateColumn;
     @FXML
-    private Button viewPopularProductsButton;
+    public Button viewPopularProductsButton;
     @FXML
-    private Button viewCustomerPurchaseButton;
+    public Button viewCustomerPurchaseButton;
 
     // Initializes the controller by setting up tables, buttons and handlers
     @FXML
@@ -110,7 +110,7 @@ public class MarketingAnalysisController {
 
     // Displays popular products based on selected filters and date range
     @FXML
-    private void displayPopularProducts() {
+    public void displayPopularProducts() {
         try {
             if (!validateDateRange()) {
                 return;
@@ -180,7 +180,7 @@ public class MarketingAnalysisController {
         }
     }
 
-    private boolean validateDateRange() {
+    public boolean validateDateRange() {
         LocalDate startDate = startDatePicker.getValue();
         LocalDate endDate = endDatePicker.getValue();
 
@@ -199,7 +199,7 @@ public class MarketingAnalysisController {
         return true;
     }
 
-    private Integer parseAge() {
+    public Integer parseAge() {
         if (ageFilterField.getText().isEmpty()) {
             return null;
         }
@@ -216,7 +216,7 @@ public class MarketingAnalysisController {
         }
     }
 
-    private boolean validateCustomerId(String customerId) {
+    public boolean validateCustomerId(String customerId) {
         if (customerId.isEmpty()) {
             showWarning("Please enter a customer ID");
             return false;
