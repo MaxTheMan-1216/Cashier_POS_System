@@ -15,8 +15,11 @@ package test;
 
 import Server.Product;
 import com.example.kassasystem.CashierInterfaceController;
+import com.example.kassasystem.TotalSumSubject;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TableView;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,12 +43,21 @@ public class Cashiersystemtest {
      * Assigns these components to the controller to simulate a cashier interface setup.
      */
     @BeforeEach
-    void setUp() {
-        controller = new CashierInterfaceController();
+    void setUp() throws IOException {
+        javafx.application.Platform.startup(() -> {});  // Start JavaFX toolkit
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/kassasystem/CashierInterface.fxml"));
+        Parent root = loader.load();
+        controller = loader.getController();
+
         productTable = new TableView<>();
         itemListView = new ListView<>();
         productQuantityMap = new HashMap<>();
 
+        // Initialize and set the totalSumSubject
+        TotalSumSubject totalSumSubject = new TotalSumSubject();
+        controller.totalSumSubject = totalSumSubject;
+
+        // Set controller fields
         controller.ProductTable = productTable;
         controller.itemListView = itemListView;
         controller.productQuantityMap = productQuantityMap;

@@ -176,7 +176,7 @@
                   <Font name="Times New Roman" size="14.0" />
                </font>
             </Label>
-            <TableView fx:id="Product1" prefHeight="227.0" prefWidth="489.0">
+            <TableView fx:id="ShelfList" prefHeight="227.0" prefWidth="489.0">
                <columns>
                   <TableColumn fx:id="ProductTextField1" prefWidth="75.0" text="Product" />
                   <TableColumn fx:id="ProductQuantity1" prefWidth="75.0" text="Quantity" />

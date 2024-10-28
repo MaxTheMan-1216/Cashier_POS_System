@@ -43,7 +43,7 @@ public class CashierInterfaceController {
     input in = new input();
     private List<TotalSumObserver> observers = new ArrayList<>();
     private Double totalsum = 0.0;
-    private TotalSumSubject totalSumSubject;
+    public TotalSumSubject totalSumSubject;
     String directory = "C:/Users/Ebbe Westerberg/project-pvp24-grupp__1-4/PVP_Project_1";
 
 
@@ -63,6 +63,11 @@ public class CashierInterfaceController {
     @FXML
     public ListView<Product> itemListView;
     @FXML private TextField BarcodeTextField;
+
+    public TableView<Product> ShelfList;
+    @FXML private TableColumn<Product, String> ProductTextField1;
+    @FXML private TableColumn<Product, Integer> ProductQuantity1;
+    @FXML private TableColumn<Product, String> ProductPrice1;
     @FXML
     public TableView<Product> ProductTable;
     @FXML private TableColumn<Product, String> ProductTextField;
@@ -97,6 +102,9 @@ public class CashierInterfaceController {
         ProductTextField.setCellValueFactory(new PropertyValueFactory<>("productName"));
         ProductPrice.setCellValueFactory(new PropertyValueFactory<>("price"));
         ProductQuantity.setCellValueFactory(new PropertyValueFactory<>("quantity"));
+        ProductTextField1.setCellValueFactory(new PropertyValueFactory<>("productName"));
+        ProductPrice1.setCellValueFactory(new PropertyValueFactory<>("price"));
+        ProductQuantity1.setCellValueFactory(new PropertyValueFactory<>("quantity"));
         setupOpenCashRegisterButton();
         setupPaymentMenu();
         setupManagementMenu();
@@ -322,36 +330,44 @@ public class CashierInterfaceController {
         }
     }
 
-//Shelf and reshelf a sale
     public void ShelfCart() {
         shelfButton.setOnAction(event -> {
             for (Product p : ProductTable.getItems()) {
                 if (p.getQuantity() > 0) {
-                    itemListView.getItems().add(p);
                     // Store the original product quantity safely
-                    productQuantityMap.put(p, p.getQuantity());
+                    productQuantityMap.putIfAbsent(p, p.getQuantity());
+
+                    // Add product to ShelfList and remove it from ProductTable
+                    ShelfList.getItems().add(p);
                     System.out.println("Shelving: " + p.getProductName() + ", Quantity: " + p.getQuantity());
                 }
             }
+            // Remove shelved products from the ProductTable
+            ProductTable.getItems().removeAll(ShelfList.getItems());
+            ProductTable.refresh();
+            ShelfList.refresh();
         });
     }
 
     public void ReShelfCart() {
         ReShelfButton.setOnAction(event -> {
-            for (Product p : itemListView.getItems()) {
+            for (Product p : ShelfList.getItems()) {
                 // Retrieve the original quantity from the map
                 int originalQuantity = productQuantityMap.getOrDefault(p, 0);
                 p.setQuantity(originalQuantity);
-                AddBack(p); // This method adds the product back with the correct quantity
+
+                // Add product back to ProductTable
+                ProductTable.getItems().add(p);
                 System.out.println("Reshelved: " + p.getProductName() + ", Quantity: " + p.getQuantity());
             }
-            itemListView.getItems().clear();
-            productQuantityMap.clear(); // Clear the map after reshelving
+            // Clear ShelfList and productQuantityMap after reshelving
+            ShelfList.getItems().clear();
+            productQuantityMap.clear();
+
+            ProductTable.refresh();
+            ShelfList.refresh();
         });
     }
-
-
-
     private void handleAddItem() {
         addItemButton.setOnAction(event -> {
             try {
@@ -367,6 +383,9 @@ public class CashierInterfaceController {
             }
         });
     }
+
+
+
 
     public void AddItems(String barcode) throws IOException, InterruptedException { // common method for adding an item onto the "shopping cart"
         Product newProduct = new Product(barcode);
@@ -433,6 +452,8 @@ public class CashierInterfaceController {
             }
         });
     }
+
+
 
 public void handleCashPayment() {
     try {
