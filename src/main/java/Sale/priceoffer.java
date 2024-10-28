@@ -10,7 +10,7 @@ public class priceoffer{
     private LocalDate startDate;
     private LocalDate endDate;
     private boolean isForBonusCustomers;
-    private ProductManager manage = new ProductManager("C:/Users/weste/project-pvp24-grupp__1-4/Produktpriser.txt");
+    private ProductManager manage = new ProductManager("C:/Users/Ebbe Westerberg/project-pvp24-grupp__1-4/PVP_Project_1/Produktpriser.txt");
 
     // Constructor
     public priceoffer(String productName, double newPrice, LocalDate startDate, LocalDate endDate, boolean isForBonusCustomers) {

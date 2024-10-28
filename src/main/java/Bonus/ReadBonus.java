@@ -13,10 +13,10 @@ import java.util.*;
 
 public class ReadBonus {
 
-    private static final String BONUS_FILE = "C:/Users/weste/project-pvp24-grupp__1-4/customer_bonus.txt"; // File to store bonus data
-    private static final String PRODUCT_FILE = "C:/Users/weste/project-pvp24-grupp__1-4/bonus_product_data.txt"; // File to store bonus product data
+    private static final String BONUS_FILE = "C:/Users/Ebbe Westerberg/project-pvp24-grupp__1-4/PVP_Project_1/customer_bonus.txt"; // File to store bonus data
+    private static final String PRODUCT_FILE = "C:/Users/Ebbe Westerberg/project-pvp24-grupp__1-4/PVP_Project_1/bonus_product_data.txt"; // File to store bonus product data
 
-    // Method to request customer bonus info from the API
+    // Method to request customer bonus info
     public String requestBonusInfo(String number) throws IOException, InterruptedException {
         String url = "http://localhost:9004/rest/findByCustomerNo/" + number;
         HttpClient client = HttpClient.newHttpClient();
@@ -27,10 +27,10 @@ public class ReadBonus {
 
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
         System.out.println(response.body());
-        return response.body(); // For debugging, you might want to parse this further
+        return response.body();
     }
 
-    // Method to store price with the customer's bonus card
+    // Method to store price with the customer bonus card
     public void bonusPrice(String bonusCardNumber, double price) throws IOException {
         String record = bonusCardNumber + "," + price;
         Files.write(Paths.get(BONUS_FILE), (record + System.lineSeparator()).getBytes(), StandardOpenOption.APPEND, StandardOpenOption.CREATE);
@@ -46,7 +46,7 @@ public class ReadBonus {
                 return Double.parseDouble(parts[1]);
             }
         }
-        return null; // Bonus card number not found
+        return null;
     }
 
     // Method to update the stored sum with a new price
@@ -80,26 +80,24 @@ public class ReadBonus {
         recordBuilder.append(bonusCardNumber).append(",");
 
         for (Product product : products) {
-            recordBuilder.append(product.getProductName()) // Assuming Product has a method getProductName()
-                    .append(":").append(product.getPrice()) // Assuming Product has a method getPrice()
-                    .append(","); // Separate products with commas
+            recordBuilder.append(product.getProductName())
+                    .append(":").append(product.getPrice())
+                    .append(",");
         }
 
-        // Remove the last comma
         if (recordBuilder.length() > 0) {
             recordBuilder.setLength(recordBuilder.length() - 1);
         }
 
-        recordBuilder.append(",").append(date); // Append the date
+        recordBuilder.append(",").append(date);
 
-        // Write the record to the product file
         Files.write(Paths.get(PRODUCT_FILE), (recordBuilder.toString() + System.lineSeparator()).getBytes(),
                 StandardOpenOption.APPEND, StandardOpenOption.CREATE);
         System.out.println("Stored bonus data for card: " + bonusCardNumber);
     }
 
-    // Method to retrieve stored data (as an example)
     public List<String> retrieveBonusData() throws IOException {
         return Files.readAllLines(Paths.get(PRODUCT_FILE));
     }
+
 }

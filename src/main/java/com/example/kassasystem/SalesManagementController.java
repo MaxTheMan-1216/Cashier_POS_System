@@ -54,6 +54,7 @@ public class SalesManagementController {
     private TableColumn<Product, LocalDate> dateColumn;
     @FXML
     private Label updateSalesReportMessage;
+
     private SearchByKeyWord search = new SearchByKeyWord();
     private ProductManager manager = new ProductManager("C:/Users/weste/project-pvp24-grupp__1-4/Produktpriser.txt");
     private SaleAnalytics analytics = new SaleAnalytics();

@@ -1,6 +1,6 @@
 package Sale;
 
-import Sale.priceoffer;
+
 import com.example.kassasystem.CashierInterfaceController;
 
 import java.io.BufferedReader;
