@@ -156,8 +156,6 @@ public class MarketingAnalysisController {
             }
 
             bonusCustomerPurchaseTable.setItems(FXCollections.observableList(purchases));
-        } catch (IOException e) {
-            showError("Error retrieving customer purchases", e);
         } catch (Exception e) {
             showError("Unexpected error retrieving customer purchases", e);
         }
@@ -231,7 +229,7 @@ public class MarketingAnalysisController {
         return true;
     }
 
-    // Displays an alert with the given message
+    // Helper methods to display alerts with specific messages on the interface
     private void showError(String message, Exception e) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Error");
