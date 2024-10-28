@@ -13,6 +13,7 @@ public class SalesManager {
     private static final String url= "http://localhost:9004/rest/";
     private static final Logger LOGGER = Logger.getLogger(SalesManager.class.getName());
 
+    // Defines the price of a given product
     public String defineProductPrice(String productId, double price) throws IOException, InterruptedException {
         String url= "http://localhost:9004/rest/" + "defineProductPrice/" + productId + "/" + price;
         String requestBody = String.format("{\"productId\": \"%s\", \"price\": %f}", productId, price);
@@ -37,6 +38,7 @@ public class SalesManager {
         }
     }
 
+    // Defines a special offer for a given product
     public String defineSpecialOffer(String productId, double discount, LocalDate startDate, LocalDate endDate, boolean forBonusCustomers) throws IOException, InterruptedException {
         String url = "http://localhost:9004/rest/" + "defineSpecialOffer";
         String requestBody = String.format("{\"productId\": \"%s\", \"discount\": %f, \"startDate\": \"%s\", \"endDate\": \"%s\", \"forBonusCustomers\": %b}", productId, discount, startDate, endDate, forBonusCustomers);
@@ -59,6 +61,8 @@ public class SalesManager {
             return "Error defining special offer: " + e.getMessage();
         }
     }
+
+    // Retrieves sold items information for a specific product on a given date
     public String getSoldItemsInfo(String productId, LocalDate date, String customerNumber) throws IOException, InterruptedException {
         String url = "http://localhost:9004/rest/" +"getSoldItemsInfo";
         String requestBody = String.format("{\"productId\": \"%s\", \"date\": \"%s\", \"customerNumber\": \"%s\"}", productId, date, customerNumber);

@@ -17,19 +17,19 @@ import java.util.Map;
 public class SalesManagementController {
 
     @FXML
-    private TextField productIdField;
+    public TextField productIdField;
     @FXML
-    private TextField newPriceField;
+    public TextField newPriceField;
     @FXML
-    private Label updatePriceMessage;
+    public Label updatePriceMessage;
     @FXML
-    private TextField offerProductIdField;
+    public TextField offerProductIdField;
     @FXML
-    private TextField offerPriceField;
+    public TextField offerPriceField;
     @FXML
-    private DatePicker offerStartDatePicker;
+    public DatePicker offerStartDatePicker;
     @FXML
-    private DatePicker offerEndDatePicker;
+    public DatePicker offerEndDatePicker;
     @FXML
     private CheckBox regularCustomerChekBox;
     @FXML
@@ -55,20 +55,26 @@ public class SalesManagementController {
     @FXML
     private Label updateSalesReportMessage;
 
+    // Instantiates necessary classes
     private SearchByKeyWord search = new SearchByKeyWord();
     private ProductManager manager = new ProductManager("C:/Users/weste/project-pvp24-grupp__1-4/Produktpriser.txt");
     private SaleAnalytics analytics = new SaleAnalytics();
 
+    /**
+     * Initiates the controller and configures the table column.
+     */
     @FXML
     public void initialize() {
         handleUpdatePrice();
         handleCreateOffer();
         handleGenerateReport();
+
         dateColumn.setCellValueFactory(new PropertyValueFactory<>("date"));
         productColumn.setCellValueFactory(new PropertyValueFactory<>("productName"));
         quantityColumn.setCellValueFactory(new PropertyValueFactory<>("quantity"));
     }
 
+    // Handles the action to update the price of a product
     @FXML
     private void handleUpdatePrice() {
         updatePrice.setOnAction(event -> {
@@ -85,6 +91,7 @@ public class SalesManagementController {
         });
     }
 
+    // Handles the action to create a special offer for a product
     @FXML
     private void handleCreateOffer() {
         createOfferButton.setOnAction(event -> {
@@ -110,6 +117,7 @@ public class SalesManagementController {
         });
     }
 
+    // Generates a sales report for a specific date
     @FXML
     private void handleGenerateReport() {
         generateReportButton.setOnAction(event -> {

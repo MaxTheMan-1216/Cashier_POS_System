@@ -18,13 +18,16 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Controller for displaying popular products and customer purchase history for the Marketing Analysis UI.
+ * Controller for the Marketing Analysis UI, providing functionality to display popular products
+ * and view customer purchase histories based on specified filters.
  */
 public class MarketingAnalysisController {
+
+    // Instances of analytics classes
     private final MarketingAnalytics analytics = new MarketingAnalytics();
     private final ReadBonus readBonus = new ReadBonus();
 
-    // UI elements for user input and data display
+    // UI elements for user input
     @FXML
     private DatePicker startDatePicker;
     @FXML
@@ -40,6 +43,10 @@ public class MarketingAnalysisController {
     @FXML
     private VBox bonusCustomerFilters;
     @FXML
+    private TextField bonusCustomerIdField;
+
+    // UI elements for displaying data
+    @FXML
     private TableView<ProductPopularity> popularProductsTable;
     @FXML
     private TableColumn<ProductPopularity, Integer> quantitySoldColumn;
@@ -47,8 +54,6 @@ public class MarketingAnalysisController {
     private TableColumn<ProductPopularity, String> popularityMostColumn;
     @FXML
     private TableColumn<ProductPopularity, String> popularityLeastColumn;
-    @FXML
-    private TextField bonusCustomerIdField;
     @FXML
     private TableView<CustomerPurchase> bonusCustomerPurchaseTable;
     @FXML
@@ -60,19 +65,21 @@ public class MarketingAnalysisController {
     @FXML
     private Button viewCustomerPurchaseButton;
 
-    // Initializes the controller by setting up tables, buttons and handlers
+    /**
+     * Initializes the controller, setting up the tables, event handlers, and toggle groups for user selections.
+     */
     @FXML
     public void initialize() {
         setupTableColumns();
         setupEventHandlers();
         setupCustomerTypeToggle();
-
         viewPopularProductsButton.setOnAction(event -> displayPopularProducts());
         viewCustomerPurchaseButton.setOnAction(event -> viewCustomerPurchases());
-
     }
 
-    // Configures data mapping for each table column
+    /**
+     * Configures table columns with appropriate data fields for product popularity and purchase history.
+     */
     private void setupTableColumns() {
         try {
             quantitySoldColumn.setCellValueFactory(new PropertyValueFactory<>("quantitySold"));
@@ -85,7 +92,9 @@ public class MarketingAnalysisController {
         }
     }
 
-    // Sets up event handlers for toggling visibility of filters
+    /**
+     * Sets up event handlers to toggle visibility of bonus customer filters based on selected customer type.
+     */
     private void setupEventHandlers() {
         bonusCustomerRadioButton.setOnAction(event -> {
             boolean isSelected = bonusCustomerRadioButton.isSelected();
@@ -100,7 +109,9 @@ public class MarketingAnalysisController {
         });
     }
 
-    // Initializes customer type toggle group
+    /**
+     * Initializes the toggle group for customer type, defaulting to regular customers.
+     */
     private void setupCustomerTypeToggle() {
         ToggleGroup group = new ToggleGroup();
         regularCustomerRadioButton.setToggleGroup(group);
@@ -108,14 +119,15 @@ public class MarketingAnalysisController {
         regularCustomerRadioButton.setSelected(true);
     }
 
-    // Displays popular products based on selected filters and date range
+    /**
+     * Displays popular products filtered by date range and customer type.
+     */
     @FXML
     private void displayPopularProducts() {
         try {
             if (!validateDateRange()) {
                 return;
             }
-
             LocalDate startDate = startDatePicker.getValue();
             LocalDate endDate = endDatePicker.getValue();
             Map<String, PopularityData> popularityData;
@@ -140,7 +152,9 @@ public class MarketingAnalysisController {
         }
     }
 
-    // Method for viewing a bonus customers purchase history based on ID
+    /**
+     * Views the purchase history for a bonus customer based on entered customer ID.
+     */
     @FXML
     private void viewCustomerPurchases() {
         try {
@@ -154,20 +168,20 @@ public class MarketingAnalysisController {
                 showInfo("No purchase history found for customer ID: " + customerId);
                 return;
             }
-
             bonusCustomerPurchaseTable.setItems(FXCollections.observableList(purchases));
-        } catch (IOException e) {
-            showError("Error retrieving customer purchases", e);
         } catch (Exception e) {
             showError("Unexpected error retrieving customer purchases", e);
         }
     }
 
-    // Updates the popular products table with popularity data
+    /**
+     * Updates the popular products table with the provided popularity data.
+     *
+     * @param popularityData a map of product names to their popularity data.
+     */
     private void updatePopularProductsTable(Map<String, PopularityData> popularityData) {
         try {
             ObservableList<ProductPopularity> productPopularityList = FXCollections.observableArrayList();
-
             popularityData.forEach((product, data) ->
                     productPopularityList.add(new ProductPopularity(
                             data.getQuantitySold(),
@@ -175,13 +189,17 @@ public class MarketingAnalysisController {
                             data.getPopularityRank() == data.getTotalProducts() ? product : ""
                     ))
             );
-
             popularProductsTable.setItems(productPopularityList);
         } catch (Exception e) {
             showError("Error updating popular products table", e);
         }
     }
 
+    /**
+     * Validates the selected date range, ensuring dates are not in the future and are logically ordered.
+     *
+     * @return true if the date range is valid, otherwise false.
+     */
     private boolean validateDateRange() {
         LocalDate startDate = startDatePicker.getValue();
         LocalDate endDate = endDatePicker.getValue();
@@ -201,6 +219,11 @@ public class MarketingAnalysisController {
         return true;
     }
 
+    /**
+     * Parses and validates the age filter input.
+     *
+     * @return the parsed age as an Integer, or null if input is invalid.
+     */
     private Integer parseAge() {
         if (ageFilterField.getText().isEmpty()) {
             return null;
@@ -218,12 +241,17 @@ public class MarketingAnalysisController {
         }
     }
 
+    /**
+     * Validates the entered customer ID format.
+     *
+     * @param customerId the customer ID to validate.
+     * @return true if the ID is valid, otherwise false.
+     */
     private boolean validateCustomerId(String customerId) {
         if (customerId.isEmpty()) {
             showWarning("Please enter a customer ID");
             return false;
         }
-
         if (!customerId.matches("^[A-Za-z0-9-]+$")) {
             showWarning("Invalid customer ID format");
             return false;
@@ -231,7 +259,12 @@ public class MarketingAnalysisController {
         return true;
     }
 
-    // Displays an alert with the given message
+    /**
+     * Displays an error alert with a specified message and exception details.
+     *
+     * @param message the error message to display.
+     * @param e       the exception that triggered the error.
+     */
     private void showError(String message, Exception e) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Error");
@@ -253,5 +286,4 @@ public class MarketingAnalysisController {
         alert.setContentText(message);
         alert.showAndWait();
     }
-
 }
