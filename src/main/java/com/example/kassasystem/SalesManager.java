@@ -1,4 +1,5 @@
 package com.example.kassasystem;
+
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -9,13 +10,20 @@ import java.time.LocalDate;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+/**
+ * SalesManager class responsible for managing sales-related operations
+ * such as defining product prices, special offers, and retrieving sold items information.
+ * This class interacts with a RESTful web service to perform these operations.
+ */
 public class SalesManager {
-    private static final String url= "http://localhost:9004/rest/";
+    private static final String url = "http://localhost:9004/rest/";
     private static final Logger LOGGER = Logger.getLogger(SalesManager.class.getName());
 
-    // Defines the price of a given product
+    /**
+     * Defines the price of a given product by sending a POST request to the REST API.
+     */
     public String defineProductPrice(String productId, double price) throws IOException, InterruptedException {
-        String url= "http://localhost:9004/rest/" + "defineProductPrice/" + productId + "/" + price;
+        String url = "http://localhost:9004/rest/defineProductPrice/" + productId + "/" + price;
         String requestBody = String.format("{\"productId\": \"%s\", \"price\": %f}", productId, price);
 
         try {
@@ -25,23 +33,26 @@ public class SalesManager {
                     .POST(BodyPublishers.ofString(requestBody))
                     .build();
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
             if (response.statusCode() == 200) {
                 return response.body();
             } else {
                 LOGGER.log(Level.SEVERE, "Failed to define product price: " + response.statusCode() + " " + response.body());
                 return "Failed to define product price: " + response.statusCode() + " " + response.body();
             }
-        }catch (IOException | InterruptedException e) {
+        } catch (IOException | InterruptedException e) {
             LOGGER.log(Level.SEVERE, "Error defining product price: " + e.getMessage());
             return "Error defining product price: " + e.getMessage();
-
         }
     }
 
-    // Defines a special offer for a given product
+    /**
+     * Defines a special offer for a given product by sending a POST request to the REST API.
+     */
     public String defineSpecialOffer(String productId, double discount, LocalDate startDate, LocalDate endDate, boolean forBonusCustomers) throws IOException, InterruptedException {
-        String url = "http://localhost:9004/rest/" + "defineSpecialOffer";
-        String requestBody = String.format("{\"productId\": \"%s\", \"discount\": %f, \"startDate\": \"%s\", \"endDate\": \"%s\", \"forBonusCustomers\": %b}", productId, discount, startDate, endDate, forBonusCustomers);
+        String url = "http://localhost:9004/rest/defineSpecialOffer";
+        String requestBody = String.format("{\"productId\": \"%s\", \"discount\": %f, \"startDate\": \"%s\", \"endDate\": \"%s\", \"forBonusCustomers\": %b}",
+                productId, discount, startDate, endDate, forBonusCustomers);
 
         try {
             HttpClient client = HttpClient.newHttpClient();
@@ -50,6 +61,7 @@ public class SalesManager {
                     .POST(BodyPublishers.ofString(requestBody))
                     .build();
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
             if (response.statusCode() == 200) {
                 return response.body();
             } else {
@@ -61,29 +73,7 @@ public class SalesManager {
             return "Error defining special offer: " + e.getMessage();
         }
     }
-
-    // Retrieves sold items information for a specific product on a given date
-    public String getSoldItemsInfo(String productId, LocalDate date, String customerNumber) throws IOException, InterruptedException {
-        String url = "http://localhost:9004/rest/" +"getSoldItemsInfo";
-        String requestBody = String.format("{\"productId\": \"%s\", \"date\": \"%s\", \"customerNumber\": \"%s\"}", productId, date, customerNumber);
-
-        try {
-            HttpClient client = HttpClient.newHttpClient();
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(url))
-                    .POST(BodyPublishers.ofString(requestBody))
-                    .build();
-            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() == 200) {
-                return response.body();
-            }else {
-                LOGGER.log(Level.SEVERE, "Failed to get sold items info: " + response.statusCode() + " " + response.body());
-                return "Failed to get sold items info: " + response.statusCode() + " " + response.body();
-            }
-        }
-        catch (IOException | InterruptedException e) {
-            LOGGER.log(Level.SEVERE, "Error getting sold items info: " + e.getMessage());
-            return "Error getting sold items info: " + e.getMessage();
-        }
-    }
 }
+
+/**
+ * Retrieves sold items information for a specific product on a given date by sending a POST request to the REST API.*/
