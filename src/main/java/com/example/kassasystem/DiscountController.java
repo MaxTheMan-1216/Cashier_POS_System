@@ -13,13 +13,12 @@ public class DiscountController {
     @FXML
     public Button apply;
 
-
-
     @FXML
     public void initialize() {
         applyDiscountButton();
     }
 
+    // Retrieves the discount amount from the input field
     public double getDiscount() {
         if (input != null) {
             sum = parseDouble(input.getText());
@@ -31,6 +30,7 @@ public class DiscountController {
         }
     }
 
+    // Sets the action for the apply discount button
     public void applyDiscountButton(){
         apply.setOnAction(event -> {
             getDiscount();

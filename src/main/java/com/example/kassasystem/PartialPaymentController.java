@@ -22,8 +22,6 @@ public class PartialPaymentController{
     private TotalSumSubject totalSumSubject;
     double sum;
     double prinsum;
-
-    //CashierInterfaceController cashierInterface = new CashierInterfaceController();
     private CashierInterfaceController cashierInterface;
 
     input in = new input();
@@ -36,10 +34,12 @@ public class PartialPaymentController{
     @FXML
     private Button mpay;
 
+    // Sets the reference to the CashierInterfaceController
     public void setCashierInterface(CashierInterfaceController cashierInterface) {
         this.cashierInterface = cashierInterface;
     }
 
+    // Handles the partial payment process for mpay button
     @FXML
     private void handlePartialPayment() {
         try {
@@ -80,12 +80,14 @@ public class PartialPaymentController{
         }
     }
 
+    // Sets the total sum that needs to be paid and updates the label
     public void setTotalsum(double sum) {
         this.sum = sum;
         System.out.println("testing "+sum);
         updateTotalLabel();
     }
 
+    // Updates the label displaying the remaining amount to be paid
     private void updateTotalLabel() {
         prinsum = sum;
         System.out.println("prinsum "+prinsum);

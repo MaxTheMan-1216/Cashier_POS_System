@@ -180,6 +180,7 @@ public class MarketingAnalysisController {
         }
     }
 
+    // Validates a selected date range and meets specified criteria
     public boolean validateDateRange() {
         LocalDate startDate = startDatePicker.getValue();
         LocalDate endDate = endDatePicker.getValue();
@@ -199,6 +200,7 @@ public class MarketingAnalysisController {
         return true;
     }
 
+    // Parses and validates the age entered in a text field
     public Integer parseAge() {
         if (ageFilterField.getText().isEmpty()) {
             return null;
@@ -216,6 +218,7 @@ public class MarketingAnalysisController {
         }
     }
 
+    // Validates the format of a customer ID string
     public boolean validateCustomerId(String customerId) {
         if (customerId.isEmpty()) {
             showWarning("Please enter a customer ID");
